@@ -243,8 +243,8 @@
       // 0. SUPABASE BACKEND CONFIG (FILL IN FOR GITHUB / CLOUDFLARE PAGES)
       // =========================================================================
       window.MARTHA_CONFIG = {
-        SUPABASE_URL: '',      // e.g. 'https://your-project.supabase.co'
-        SUPABASE_ANON_KEY: ''  // e.g. 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...'
+        SUPABASE_URL: 'https://ebecjmsaofvipggwmqqr.supabase.co',
+        SUPABASE_ANON_KEY: 'sb_publishable_fTrcuPjx5jjVtGdfkbp3aQ_reM8buy-'
       };
 
       const sbClient = (window.supabase && window.MARTHA_CONFIG.SUPABASE_URL && window.MARTHA_CONFIG.SUPABASE_ANON_KEY)
@@ -255,9 +255,11 @@
         if (!sbClient) return;
         try {
           const { data: prods } = await sbClient.from('products').select('*').order('created_at', { ascending: false });
-          if (prods && prods.length) state.products = prods;
+          if (prods && prods.length) {
+            state.products = prods.map(p => ({ ...p, ...(p.specs || {}), isSampleInventory: p.is_sample ?? true, originalPrice: p.original_price ?? null }));
+          }
           const { data: ords } = await sbClient.from('orders').select('*').order('created_at', { ascending: false });
-          if (ords) state.orders = ords;
+          if (ords) state.orders = ords.map(o => ({ ...o, userId: o.user_id, customerName: o.customer_name, customerEmail: o.customer_phone, createdAt: o.created_at, paymentStatus: o.payment_status, paymentMethod: o.payment_method, shippingMethod: o.shipping_method, subtotal: o.total, shippingCost: 0, discountAmount: 0, shippingAddress: `Uganda (${o.customer_phone})` }));
           const { data: enqs } = await sbClient.from('enquiries').select('*').order('created_at', { ascending: false });
           if (enqs) state.enquiries = enqs;
           const { data: profs } = await sbClient.from('profiles').select('*').order('created_at', { ascending: false });
@@ -2045,7 +2047,7 @@
                   </div>
                   ${state.checkout.paymentMethod === 'momo' ? `
                     <div class="text-xs text-slate bg-white p-3.5 border border-sand rounded-sm space-y-1">
-                      <p><strong>Mobile Money (MTN MoMo / Airtel Money):</strong> You will receive a payment prompt on your phone number upon confirmation. Orders are verified before dispatch.</p>
+                      <p><strong>Mobile Money (MTN MoMo / Airtel Money):</strong> Automated Pesapal checkout is not yet connected. Your order is recorded as <strong>Pending</strong> and our Kampala team will verify your Mobile Money transfer before dispatch.</p>
                     </div>
                   ` : `<div class="text-xs text-slate bg-white p-3.5 border border-sand rounded-sm"><strong>Cash on Delivery:</strong> Pay in Ugandan Shillings (UGX) when our rider delivers your eyewear in Uganda.</div>`}
                 </section>
@@ -2320,7 +2322,8 @@
                     <div class="p-5 bg-ivory border border-sand rounded-sm flex flex-col lg:flex-row lg:items-center justify-between gap-4 text-xs">
                       <div class="space-y-1">
                         <p class="font-semibold text-sm">${escapeHtml(o.id)} — ${escapeHtml(o.customerName)} (${escapeHtml(o.customerEmail)})</p>
-                        <p class="text-slate">${o.items.map(i => `${i.name} ×${i.qty}`).join(', ')} · Payment: <strong>${escapeHtml(o.paymentMethod)}</strong> (${escapeHtml(o.paymentStatus)})</p>
+                        <p class="text-slate">${(o.items || []).map(i => `${i.name} ×${i.qty}`).join(', ')} · Payment: <strong>${escapeHtml(o.paymentMethod)}</strong> (${escapeHtml(o.paymentStatus)})</p>
+                        <p class="text-[10px] text-amber-800">Check each item amount &amp; payment receipt before delivering (totals submitted from browser).</p>
                         <p class="text-muted">Delivery: ${escapeHtml(o.shippingAddress)}</p>
                       </div>
                       <div class="flex flex-wrap items-center gap-2.5">
@@ -2397,6 +2400,10 @@
                   </form>
                 </div>
 
+                <div class="flex flex-wrap items-center justify-between gap-3 bg-ivory p-4 border border-sand rounded-sm text-xs">
+                  <span>Sync all 16 demonstration products to your Supabase <code>products</code> table so edits persist in the database.</span>
+                  <button onclick="window.AV.adminSeedProducts()" class="px-4 py-2 bg-obsidian text-white uppercase tracking-wider rounded-sm">Sync All Products to Supabase</button>
+                </div>
                 <div class="overflow-x-auto border border-sand rounded-sm">
                   <table class="w-full text-left text-xs">
                     <thead class="bg-ivory border-b border-sand uppercase tracking-wider text-[10px] text-slate">
@@ -2456,6 +2463,7 @@
                   <div class="p-3 bg-white border border-sand rounded-sm"><strong>Supabase SDK:</strong> ${window.supabase ? 'Loaded' : 'Not Loaded'}</div>
                   <div class="p-3 bg-white border border-sand rounded-sm"><strong>SUPABASE_URL:</strong> ${window.MARTHA_CONFIG.SUPABASE_URL ? 'Configured' : 'Empty (Local Mode)'}</div>
                   <div class="p-3 bg-white border border-sand rounded-sm"><strong>SUPABASE_ANON_KEY:</strong> ${window.MARTHA_CONFIG.SUPABASE_ANON_KEY ? 'Configured' : 'Empty (Local Mode)'}</div>
+                  <div class="p-3 bg-amber-50 border border-amber-200 rounded-sm sm:col-span-3"><strong>Pesapal Gateway:</strong> Not connected (requires server-side Cloudflare Worker / Supabase Edge Function for Pesapal consumer keys).</div>
                 </div>
                 <p class="text-slate">1. Run <code>supabase/schema.sql</code> in your Supabase SQL Editor (creates <code>profiles</code>, <code>products</code>, <code>orders</code>, <code>enquiries</code>, and <code>admin_users</code>). 2. Paste your <code>SUPABASE_URL</code> and <code>SUPABASE_ANON_KEY</code> into <code>window.MARTHA_CONFIG</code> in <code>index.html</code>. 3. Push to GitHub and deploy on Cloudflare Pages.</p>
               </div>
@@ -2911,9 +2919,9 @@
             </div>
           `, 'max-w-md');
         },
-        confirmVerifiedPayment(name, phone, grandTotal) {
+        async confirmVerifiedPayment(name, phone, grandTotal) {
           const totals = getCartTotals();
-          const ordId = 'GBM-ORD-' + Math.floor(1000 + Math.random() * 9000);
+          const ordId = 'GBM-ORD-' + Date.now();
           const isCod = state.checkout.paymentMethod === 'cod';
           const orderObj = {
             id: ordId,
@@ -2921,8 +2929,8 @@
             customerName: name,
             customerEmail: phone,
             createdAt: new Date().toISOString(),
-            status: 'Confirmed',
-            paymentStatus: isCod ? 'Cash on Delivery (Pending Rider)' : 'Mobile Money Prompt Verified',
+            status: 'Pending',
+            paymentStatus: isCod ? 'Cash on Delivery (Pending Rider)' : 'Pending',
             paymentMethod: isCod ? 'Cash on Delivery' : 'Mobile Money',
             shippingMethod: state.checkout.shippingMethod,
             shippingCost: Math.max(0, grandTotal - totals.afterDiscount),
@@ -2933,20 +2941,24 @@
             shippingAddress: `Uganda (${phone})`,
             items: state.cart.map(i => ({ ...i }))
           };
-          state.orders.unshift(orderObj);
           if (sbClient) {
-            sbClient.from('orders').insert([{
+            const { error } = await sbClient.from('orders').insert([{
               id: ordId,
               customer_name: name,
               customer_phone: phone,
               payment_method: orderObj.paymentMethod,
               payment_status: orderObj.paymentStatus,
-              status: 'Confirmed',
+              status: 'Pending',
               shipping_method: orderObj.shippingMethod,
               total: grandTotal,
               items: orderObj.items
-            }]).then(() => {});
+            }]);
+            if (error) {
+              showToast('Could not save order to Supabase: ' + error.message, 'error');
+              return;
+            }
           }
+          state.orders.unshift(orderObj);
           state.cart.forEach(ci => {
             const prod = state.products.find(p => p.id === ci.productId);
             if (prod) prod.stock = Math.max(0, prod.stock - ci.qty);
@@ -2957,7 +2969,7 @@
           closeModal();
           updateHeaderBadges();
           renderCartDrawer();
-          showToast(`Order ${ordId} confirmed! We will call ${phone} for Uganda delivery.`, 'success');
+          showToast(`Order ${ordId} placed as Pending! We will call ${phone} to verify & deliver.`, 'success');
           state.accountTab = 'orders';
           navigate(getCurrentUser() ? 'account' : 'home');
         },
@@ -3190,6 +3202,8 @@
             try {
               const { data, error } = await sbClient.auth.signInWithPassword({ email, password: pass });
               if (error) { showToast(error.message, 'error'); return; }
+              const { data: isAdmin } = await sbClient.rpc('is_admin');
+              if (!isAdmin) { await sbClient.auth.signOut(); showToast('Not an admin account.', 'error'); return; }
               state.currentUserId = 'u-admin-1';
               await syncWithSupabase();
               showToast('Signed in via Supabase Admin Auth.', 'success');
@@ -3240,7 +3254,7 @@
       syncWithSupabase();
       renderApp();
         },
-        adminTakeOrder(e) {
+        async adminTakeOrder(e) {
           e.preventDefault();
           const name = document.getElementById('adm-ord-name').value.trim();
           const phone = document.getElementById('adm-ord-phone').value.trim();
@@ -3248,66 +3262,41 @@
           const payMethod = document.getElementById('adm-ord-pay').value;
           const prod = state.products.find(p => p.id === prodId);
           if (!prod) return;
-          const ordId = 'GBM-ORD-' + Math.floor(1000 + Math.random() * 9000);
+          const ordId = 'GBM-ORD-' + Date.now();
           const newOrder = {
             id: ordId, userId: 'staff-entry', customerName: name, customerEmail: phone,
             createdAt: new Date().toISOString(), status: 'Confirmed',
-            paymentStatus: payMethod === 'Mobile Money' ? 'Pending MoMo Verification' : 'Cash on Delivery',
+            paymentStatus: payMethod === 'Mobile Money' ? 'Pending' : 'Cash on Delivery',
             paymentMethod: payMethod, shippingMethod: 'Uganda Delivery', shippingCost: 0,
             discountCode: null, discountAmount: 0, subtotal: prod.price, total: prod.price,
             shippingAddress: `Uganda (${phone})`,
             items: [{ productId: prod.id, name: prod.name, sku: prod.sku, color: prod.colorName, size: prod.sizes[0] || 'Medium', qty: 1, unitPrice: prod.price }]
           };
+          if (sbClient) {
+            const { error } = await sbClient.from('orders').insert([{
+              id: ordId, customer_name: name, customer_phone: phone, payment_method: payMethod,
+              payment_status: newOrder.paymentStatus, status: 'Confirmed', shipping_method: 'Uganda Delivery',
+              total: prod.price, items: newOrder.items
+            }]);
+            if (error) { showToast('Order insert failed: ' + error.message, 'error'); return; }
+          }
           state.orders.unshift(newOrder);
           prod.stock = Math.max(0, prod.stock - 1);
           persist();
-          if (sbClient) { sbClient.from('orders').insert([newOrder]).then(() => {}); }
           showToast(`Order ${ordId} created for ${name}.`, 'success');
-          function syncRouteFromHash() {
-        const h = window.location.hash.replace(/^#\/?/, '');
-        if (!h) return;
-        const parts = h.split('/');
-        if (parts[0] === 'martha-portal' || parts[0] === 'admin') { state.route = 'martha-portal'; }
-        else if (parts[0] === 'product' && parts[1]) { state.route = 'product'; state.routeParam = parts[1]; }
-        else if (parts[0] === 'page' && parts[1]) { state.route = 'page/' + parts[1]; }
-        else { state.route = parts[0]; }
-      }
-      window.addEventListener('hashchange', () => { syncRouteFromHash(); renderApp(); });
-      window.addEventListener('keydown', (e) => {
-        if ((e.ctrlKey || e.metaKey) && e.shiftKey && e.key.toLowerCase() === 'm') {
-          e.preventDefault();
-          navigate('martha-portal');
-        }
-      });
-      syncRouteFromHash();
-      syncWithSupabase();
-      renderApp();
+          renderApp();
         },
-        adminMarkPaid(oid) {
+        async adminMarkPaid(oid) {
+          if (sbClient) {
+            const { error } = await sbClient.from('orders').update({ payment_status: 'Verified & Paid' }).eq('id', oid);
+            if (error) { showToast('Payment update failed: ' + error.message, 'error'); return; }
+          }
           const o = state.orders.find(x => x.id === oid);
           if (o) {
             o.paymentStatus = 'Verified & Paid';
             persist();
             showToast(`Order ${oid} marked Verified & Paid.`, 'success');
-            function syncRouteFromHash() {
-        const h = window.location.hash.replace(/^#\/?/, '');
-        if (!h) return;
-        const parts = h.split('/');
-        if (parts[0] === 'martha-portal' || parts[0] === 'admin') { state.route = 'martha-portal'; }
-        else if (parts[0] === 'product' && parts[1]) { state.route = 'product'; state.routeParam = parts[1]; }
-        else if (parts[0] === 'page' && parts[1]) { state.route = 'page/' + parts[1]; }
-        else { state.route = parts[0]; }
-      }
-      window.addEventListener('hashchange', () => { syncRouteFromHash(); renderApp(); });
-      window.addEventListener('keydown', (e) => {
-        if ((e.ctrlKey || e.metaKey) && e.shiftKey && e.key.toLowerCase() === 'm') {
-          e.preventDefault();
-          navigate('martha-portal');
-        }
-      });
-      syncRouteFromHash();
-      syncWithSupabase();
-      renderApp();
+            renderApp();
           }
         },
         adminSetEnquiryStatus(eid, st) {
@@ -3325,25 +3314,7 @@
           eq.status = 'In Progress';
           persist();
           showToast('Reply sent to customer thread.', 'success');
-          function syncRouteFromHash() {
-        const h = window.location.hash.replace(/^#\/?/, '');
-        if (!h) return;
-        const parts = h.split('/');
-        if (parts[0] === 'martha-portal' || parts[0] === 'admin') { state.route = 'martha-portal'; }
-        else if (parts[0] === 'product' && parts[1]) { state.route = 'product'; state.routeParam = parts[1]; }
-        else if (parts[0] === 'page' && parts[1]) { state.route = 'page/' + parts[1]; }
-        else { state.route = parts[0]; }
-      }
-      window.addEventListener('hashchange', () => { syncRouteFromHash(); renderApp(); });
-      window.addEventListener('keydown', (e) => {
-        if ((e.ctrlKey || e.metaKey) && e.shiftKey && e.key.toLowerCase() === 'm') {
-          e.preventDefault();
-          navigate('martha-portal');
-        }
-      });
-      syncRouteFromHash();
-      syncWithSupabase();
-      renderApp();
+          renderApp();
         },
         setAdminTab(t) { state.adminTab = t; renderApp(); },
         adminCreateCategory(e) {
@@ -3353,32 +3324,32 @@
             state.categories.push(cat);
             persist();
             showToast(`Category "${cat}" created.`, 'success');
-            function syncRouteFromHash() {
-        const h = window.location.hash.replace(/^#\/?/, '');
-        if (!h) return;
-        const parts = h.split('/');
-        if (parts[0] === 'martha-portal' || parts[0] === 'admin') { state.route = 'martha-portal'; }
-        else if (parts[0] === 'product' && parts[1]) { state.route = 'product'; state.routeParam = parts[1]; }
-        else if (parts[0] === 'page' && parts[1]) { state.route = 'page/' + parts[1]; }
-        else { state.route = parts[0]; }
-      }
-      window.addEventListener('hashchange', () => { syncRouteFromHash(); renderApp(); });
-      window.addEventListener('keydown', (e) => {
-        if ((e.ctrlKey || e.metaKey) && e.shiftKey && e.key.toLowerCase() === 'm') {
-          e.preventDefault();
-          navigate('martha-portal');
-        }
-      });
-      syncRouteFromHash();
-      syncWithSupabase();
-      renderApp();
+            renderApp();
           }
         },
-        adminAddProduct(e) {
+        async adminSeedProducts() {
+          if (!sbClient) { showToast('Supabase not configured.', 'error'); return; }
+          const rows = state.products.map(p => ({
+            id: p.id, sku: p.sku, name: p.name, category: p.category,
+            price: p.price, original_price: p.originalPrice || null, stock: p.stock,
+            is_sample: !!p.isSampleInventory,
+            specs: {
+              tags: p.tags, gender: p.gender, brand: p.brand, frameMaterial: p.frameMaterial,
+              frameShape: p.frameShape, colorName: p.colorName, colors: p.colors, sizes: p.sizes,
+              dimensions: p.dimensions, availability: p.availability, lensTypesSupported: p.lensTypesSupported,
+              description: p.description, image: p.image, featured: p.featured, popularity: p.popularity,
+              createdAt: p.createdAt, reviews: p.reviews
+            }
+          }));
+          const { error } = await sbClient.from('products').upsert(rows);
+          if (error) { showToast('Supabase product sync failed: ' + error.message, 'error'); return; }
+          showToast(`Synced ${rows.length} products to Supabase!`, 'success');
+        },
+        async adminAddProduct(e) {
           e.preventDefault();
-          const id = 'av-' + (100 + state.products.length + 1);
-          state.products.unshift({
-            id, sku: id.toUpperCase(),
+          const id = 'av-' + Date.now();
+          const prod = {
+            id, sku: 'GBM-' + String(Date.now()).slice(-4),
             name: document.getElementById('adm-p-name').value.trim(),
             price: Number(document.getElementById('adm-p-price').value),
             originalPrice: null,
@@ -3397,62 +3368,47 @@
             description: document.getElementById('adm-p-desc').value.trim(),
             image: IMAGES.p1, isSampleInventory: false, featured: true, popularity: 80,
             createdAt: new Date().toISOString().slice(0, 10), reviews: []
-          });
+          };
+          if (sbClient) {
+            const { error } = await sbClient.from('products').insert([{
+              id: prod.id, sku: prod.sku, name: prod.name, category: prod.category, price: prod.price,
+              stock: prod.stock, is_sample: false, specs: { ...prod }
+            }]);
+            if (error) { showToast('Supabase save failed: ' + error.message, 'error'); return; }
+          }
+          state.products.unshift(prod);
           persist();
-          showToast('New product published to catalogue.', 'success');
-          function syncRouteFromHash() {
-        const h = window.location.hash.replace(/^#\/?/, '');
-        if (!h) return;
-        const parts = h.split('/');
-        if (parts[0] === 'martha-portal' || parts[0] === 'admin') { state.route = 'martha-portal'; }
-        else if (parts[0] === 'product' && parts[1]) { state.route = 'product'; state.routeParam = parts[1]; }
-        else if (parts[0] === 'page' && parts[1]) { state.route = 'page/' + parts[1]; }
-        else { state.route = parts[0]; }
-      }
-      window.addEventListener('hashchange', () => { syncRouteFromHash(); renderApp(); });
-      window.addEventListener('keydown', (e) => {
-        if ((e.ctrlKey || e.metaKey) && e.shiftKey && e.key.toLowerCase() === 'm') {
-          e.preventDefault();
-          navigate('martha-portal');
-        }
-      });
-      syncRouteFromHash();
-      syncWithSupabase();
-      renderApp();
+          showToast('New product saved to catalogue & Supabase.', 'success');
+          renderApp();
         },
-        adminUpdateProduct(id, field, val) {
+        async adminUpdateProduct(id, field, val) {
           const p = state.products.find(x => x.id === id);
           if (!p) return;
           p[field] = val;
           if (field === 'stock') p.availability = val <= 5 ? 'Low Stock' : 'In Stock';
+          if (sbClient) {
+            const dbCol = field === 'isSampleInventory' ? 'is_sample' : field;
+            const { error } = await sbClient.from('products').update({ [dbCol]: val }).eq('id', id);
+            if (error) { showToast('Supabase update failed: ' + error.message, 'error'); return; }
+          }
           persist();
-          showToast(`Updated ${p.name}.`, 'success');
+          showToast(`Updated ${p.name} in Supabase.`, 'success');
         },
-        adminDeleteProduct(id) {
+        async adminDeleteProduct(id) {
+          if (sbClient) {
+            const { error } = await sbClient.from('products').delete().eq('id', id);
+            if (error) { showToast('Supabase delete failed: ' + error.message, 'error'); return; }
+          }
           state.products = state.products.filter(x => x.id !== id);
           persist();
           showToast('Product deleted.');
-          function syncRouteFromHash() {
-        const h = window.location.hash.replace(/^#\/?/, '');
-        if (!h) return;
-        const parts = h.split('/');
-        if (parts[0] === 'martha-portal' || parts[0] === 'admin') { state.route = 'martha-portal'; }
-        else if (parts[0] === 'product' && parts[1]) { state.route = 'product'; state.routeParam = parts[1]; }
-        else if (parts[0] === 'page' && parts[1]) { state.route = 'page/' + parts[1]; }
-        else { state.route = parts[0]; }
-      }
-      window.addEventListener('hashchange', () => { syncRouteFromHash(); renderApp(); });
-      window.addEventListener('keydown', (e) => {
-        if ((e.ctrlKey || e.metaKey) && e.shiftKey && e.key.toLowerCase() === 'm') {
-          e.preventDefault();
-          navigate('martha-portal');
-        }
-      });
-      syncRouteFromHash();
-      syncWithSupabase();
-      renderApp();
+          renderApp();
         },
-        adminUpdateOrderStatus(oid, status) {
+        async adminUpdateOrderStatus(oid, status) {
+          if (sbClient) {
+            const { error } = await sbClient.from('orders').update({ status }).eq('id', oid);
+            if (error) { showToast('Status update failed: ' + error.message, 'error'); return; }
+          }
           const o = state.orders.find(x => x.id === oid);
           if (o) { o.status = status; persist(); showToast(`Order ${oid} marked ${status}.`, 'success'); }
         },
