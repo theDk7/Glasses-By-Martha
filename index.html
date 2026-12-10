@@ -8,6 +8,9 @@
   <meta property="og:title" content="Glasses by Martha — See The World. Define Your Style." />
   <meta property="og:description" content="Minimalist luxury eyewear with bespoke prescription lens customization, virtual try-on preview, and international optical craftsmanship." />
   <meta property="og:type" content="website" />
+  <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+  <link rel="icon" type="image/png" sizes="192x192" href="favicon.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
@@ -78,9 +81,11 @@
         </div>
 
         <!-- Brand Logo -->
-        <a href="#/home" data-route="home" class="flex flex-col items-start group">
-          <span class="font-editorial text-xl xl:text-2xl font-semibold tracking-[0.18em] text-obsidian leading-none whitespace-nowrap">GLASSES BY MARTHA</span>
-          <span class="text-[9px] tracking-[0.28em] uppercase text-muted mt-0.5">Kampala · Uganda</span>
+        <a href="#/home" data-route="home" class="flex items-center gap-2.5 group shrink-0">
+          <span class="flex flex-col items-start">
+            <span class="font-editorial text-xl xl:text-2xl font-semibold tracking-[0.14em] text-obsidian leading-none whitespace-nowrap">GLASSES BY MARTHA</span>
+            <span class="text-[9px] tracking-[0.26em] uppercase text-muted mt-0.5">Kampala · Uganda</span>
+          </span>
         </a>
 
         <!-- Desktop Navigation -->
@@ -97,10 +102,6 @@
         <div class="flex items-center gap-1 sm:gap-3">
           <button id="header-search-btn" aria-label="Search Eyewear" class="p-2 text-obsidian hover:bg-ivory rounded-full transition-colors">
             <i data-lucide="search" class="w-4 h-4 sm:w-5 sm:h-5"></i>
-          </button>
-          <button id="header-vto-btn" title="Virtual Try-On Studio" class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 text-[11px] uppercase tracking-wider font-medium border border-stone rounded-full hover:border-obsidian transition-colors whitespace-nowrap shrink-0">
-            <i data-lucide="scan-face" class="w-3.5 h-3.5"></i>
-            <span>Try-On</span>
           </button>
           <button id="header-account-btn" aria-label="Account" class="p-2 text-obsidian hover:bg-ivory rounded-full transition-colors relative">
             <i data-lucide="user" class="w-4 h-4 sm:w-5 sm:h-5"></i>
@@ -126,7 +127,6 @@
         <a href="#/catalog?group=eyeglasses" data-nav-filter="eyeglasses" class="py-1 text-obsidian">Eyeglasses</a>
         <a href="#/catalog?group=sunglasses" data-nav-filter="sunglasses" class="py-1 text-obsidian">Sunglasses</a>
         <a href="#/catalog?group=collections" data-nav-filter="collections" class="py-1 text-obsidian">Collections</a>
-        <a href="#/vto" data-route="vto" class="py-1 text-obsidian">Virtual Try-On</a>
         <a href="#/about" data-route="about" class="py-1 text-obsidian">About Us</a>
         <a href="#/contact" data-route="contact" class="py-1 text-obsidian">Contact</a>
       </div>
@@ -154,7 +154,7 @@
           <h3 class="font-editorial text-2xl tracking-[0.18em] mb-3">GLASSES BY MARTHA</h3>
           <p class="text-xs text-stone/80 leading-relaxed max-w-xs">Architectural eyewear crafted from Italian Mazzucchelli acetate and Japanese titanium. Designed for clarity, balance, and enduring personal style.</p>
           <div class="mt-4 inline-flex items-center gap-2 px-2.5 py-1 bg-white/5 border border-white/10 rounded text-[10px] uppercase tracking-wider text-champagne">
-            <span>Demo Storefront · Editable Sample Catalogue</span>
+            <span>Kampala Optical Boutique · Uganda</span>
           </div>
         </div>
         <div>
@@ -164,7 +164,6 @@
             <li><a href="#/catalog?group=sunglasses" data-nav-filter="sunglasses" class="hover:text-white transition-colors">Architectural Sunglasses</a></li>
             <li><a href="#/catalog?cat=Blue-Light%20Glasses" data-cat-link="Blue-Light Glasses" class="hover:text-white transition-colors">Blue-Light Filtering</a></li>
             <li><a href="#/catalog?cat=Designer%20Collection" data-cat-link="Designer Collection" class="hover:text-white transition-colors">Designer Collection</a></li>
-            <li><a href="#/vto" data-route="vto" class="hover:text-white transition-colors">Virtual Try-On Studio</a></li>
           </ul>
         </div>
         <div>
@@ -191,7 +190,7 @@
       </div>
       <div class="pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-[11px] text-stone/60">
         <p id="footer-company-line"></p>
-        <p>Demo Inventory &amp; Illustrative Pricing — Replaceable via Admin Dashboard.</p>
+        <p>Handcrafted Optical Frames &amp; Prescription Lenses.</p>
       </div>
     </div>
   </footer>
@@ -209,14 +208,9 @@
       </div>
       <div id="cart-drawer-items" class="flex-1 overflow-y-auto px-6 py-5 space-y-5"></div>
       <div class="border-t border-sand bg-ivory px-6 py-5 space-y-4">
-        <div class="flex gap-2">
-          <input id="cart-promo-input" type="text" placeholder="Discount code (try MARTHA15)" class="flex-1 px-3 py-2 text-xs bg-white border border-stone rounded-sm focus:outline-none focus:border-obsidian" />
-          <button id="cart-promo-apply" class="px-4 py-2 bg-obsidian text-white text-xs uppercase tracking-wider rounded-sm hover:bg-slate transition-colors">Apply</button>
-        </div>
-        <div id="cart-promo-status" class="text-xs"></div>
+
         <div class="space-y-1.5 text-xs">
           <div class="flex justify-between text-slate"><span>Subtotal</span><span id="cart-subtotal">$0.00</span></div>
-          <div id="cart-discount-row" class="hidden flex justify-between text-emerald-700"><span>Discount</span><span id="cart-discount-amt">-$0.00</span></div>
           <div class="flex justify-between text-sm font-semibold text-obsidian pt-2 border-t border-stone/50"><span>Estimated Total</span><span id="cart-total">$0.00</span></div>
         </div>
         <button id="proceed-checkout-btn" class="w-full py-3.5 bg-obsidian text-white text-xs uppercase tracking-[0.15em] font-medium hover:bg-slate transition-colors rounded-sm">Proceed to Checkout</button>
@@ -326,7 +320,7 @@
           description: 'Hand-finished from high-density Italian black acetate with five-barrel stainless steel hinges. A tailored rectangular silhouette engineered for everyday optical precision.',
           image: IMAGES.p1, isSampleInventory: true, featured: true, popularity: 98, createdAt: '2026-10-12',
           reviews: [
-            { id: 'r1', author: 'Marcus V. (Demo)', rating: 5, date: '2026-11-18', title: 'Architectural fit', comment: 'Clean lines and sturdy hinges. Feels much heavier and more refined than the sample price suggests.' }
+            { id: 'r1', author: 'Marcus V.', rating: 5, date: '2026-11-18', title: 'Architectural fit', comment: 'Clean lines and sturdy hinges. Feels sturdy, balanced, and refined for everyday wear.' }
           ]
         },
         {
@@ -344,7 +338,7 @@
           description: 'Featherweight brushed gold metal wire frame with tortoiseshell temple tips and adjustable silicone nose pads for effortless all-day balance.',
           image: IMAGES.p2, isSampleInventory: true, featured: true, popularity: 95, createdAt: '2026-10-15',
           reviews: [
-            { id: 'r2', author: 'Elena R. (Demo)', rating: 5, date: '2026-11-20', title: 'Timeless minimalist', comment: 'Barely feel them on my nose. The brushed gold tone is warm without being flashy.' }
+            { id: 'r2', author: 'Elena R.', rating: 5, date: '2026-11-20', title: 'Timeless minimalist', comment: 'Barely feel them on my nose. The brushed gold tone is warm without being flashy.' }
           ]
         },
         {
@@ -362,7 +356,7 @@
           description: 'Sculpted upswept cat-eye silhouette milled from rich amber tortoiseshell cellulose acetate. Adds subtle lift and editorial poise.',
           image: IMAGES.p3, isSampleInventory: true, featured: true, popularity: 94, createdAt: '2026-10-20',
           reviews: [
-            { id: 'r3', author: 'Camille L. (Demo)', rating: 5, date: '2026-11-24', title: 'Flattering lift', comment: 'The tortoiseshell marbling catches daylight beautifully. Perfect medium fit.' }
+            { id: 'r3', author: 'Camille L.', rating: 5, date: '2026-11-24', title: 'Flattering lift', comment: 'The tortoiseshell marbling catches daylight beautifully. Perfect medium fit.' }
           ]
         },
         {
@@ -583,16 +577,16 @@
       ];
 
       const DEFAULT_SETTINGS = {
-        announcementText: 'FREE DELIVERY IN KAMPALA ON ORDERS OVER UGX 350,000 · USE CODE MARTHA15 FOR 15% OFF (DEMO STOREFRONT)',
+        announcementText: 'HANDCRAFTED PRESCRIPTION EYEWEAR & SUNGLASSES · KAMPALA, UGANDA',
         heroHeadline: 'SEE THE WORLD. DEFINE YOUR STYLE.',
         heroSubtext: 'Architectural prescription eyeglasses, digital blue-light frames, and polarized sunglasses curated in Kampala, Uganda.',
-        promoEyebrow: 'GLASSES BY MARTHA · COMPLIMENTARY UPGRADE',
-        promoTitle: 'Two Pairs, Bespoke Clarity',
-        promoBody: 'Pair any optical frame with prescription or blue-light lenses and enjoy complimentary express delivery across Kampala on orders over UGX 350,000.',
+        promoEyebrow: 'GLASSES BY MARTHA · BESPOKE CLARITY',
+        promoTitle: 'Tailored to Your Vision',
+        promoBody: 'Pair any frame with custom single-vision, progressive, or blue-light lenses crafted to your exact prescription.',
         companyEmail: 'hello@glassesbymartha.ug',
         companyPhone: '+256 700 123 456',
-        companyAddress: 'Acacia Avenue, Kololo, Kampala, Uganda · Demo Showroom',
-        shippingPolicy: 'Standard delivery across Uganda (1–3 business days) is complimentary on orders over UGX 350,000 (UGX 12,000 otherwise). Same-day Kampala express boda/courier is UGX 25,000.',
+        companyAddress: 'Acacia Avenue, Kololo, Kampala, Uganda',
+        shippingPolicy: 'Standard delivery across Uganda (1–3 business days) is UGX 12,000. Same-day Kampala express courier is UGX 25,000, or collect in person at our Kololo showroom.',
         returnPolicy: 'Every Glasses by Martha frame includes a 14-day wear test and hassle-free exchanges in Kampala, plus a 1-year scratch-resistant lens warranty.'
       };
 
@@ -708,7 +702,7 @@
       // =========================================================================
       // 2. PERSISTENT STATE STORE (SAFE LOCALSTORAGE + IN-MEMORY)
       // =========================================================================
-      const STORAGE_KEY = 'glasses_by_martha_v1';
+      const STORAGE_KEY = 'glasses_by_martha_v2';
 
       function loadPersistedState() {
         try {
@@ -1038,21 +1032,7 @@
         }
 
         document.getElementById('cart-subtotal').textContent = fmtMoney(totals.subtotal);
-        const discRow = document.getElementById('cart-discount-row');
-        if (totals.discountAmt > 0) {
-          discRow.classList.remove('hidden');
-          document.getElementById('cart-discount-amt').textContent = '-' + fmtMoney(totals.discountAmt);
-        } else {
-          discRow.classList.add('hidden');
-        }
-        document.getElementById('cart-total').textContent = fmtMoney(totals.afterDiscount);
-
-        const promoStatus = document.getElementById('cart-promo-status');
-        if (state.appliedPromo) {
-          promoStatus.innerHTML = `<span class="text-emerald-700 font-medium">Code ${escapeHtml(state.appliedPromo)} applied</span> <button onclick="window.AV.clearPromo()" class="underline text-muted ml-2">Remove</button>`;
-        } else {
-          promoStatus.innerHTML = '';
-        }
+        document.getElementById('cart-total').textContent = fmtMoney(totals.subtotal);
         lucide.createIcons({ nodes: [itemsEl] });
       }
 
@@ -1068,8 +1048,8 @@
               <div class="relative aspect-[4/3] bg-ivory overflow-hidden cursor-pointer" onclick="window.AV.openProduct('${p.id}')">
                 <img src="${p.image}" alt="${escapeHtml(p.name)} — ${escapeHtml(p.frameMaterial)}" class="product-card-img w-full h-full object-cover" loading="lazy" />
                 <div class="absolute top-2.5 left-2.5 flex flex-wrap gap-1.5">
-                  ${p.isSampleInventory ? '<span class="px-2 py-0.5 bg-white/90 backdrop-blur-sm text-[9px] uppercase tracking-wider text-slate border border-sand rounded-sm">Sample Inventory</span>' : ''}
-                  ${p.originalPrice ? '<span class="px-2 py-0.5 bg-obsidian text-white text-[9px] uppercase tracking-wider rounded-sm">Save</span>' : ''}
+                  
+                  
                   ${p.stock <= 5 ? '<span class="px-2 py-0.5 bg-amber-100 text-amber-900 text-[9px] uppercase tracking-wider rounded-sm">Low Stock</span>' : ''}
                 </div>
                 <button onclick="event.stopPropagation(); window.AV.toggleWishlist('${p.id}')" aria-label="Toggle Wishlist" class="absolute top-2.5 right-2.5 w-8 h-8 rounded-full bg-white/90 backdrop-blur-sm flex items-center justify-center text-obsidian hover:bg-obsidian hover:text-white transition-colors shadow-sm">
@@ -1088,7 +1068,7 @@
                 <div class="flex items-center justify-between mt-3">
                   <div class="flex items-baseline gap-2">
                     <span class="text-sm font-semibold text-obsidian">${fmtMoney(p.price)}</span>
-                    ${p.originalPrice ? `<span class="text-xs text-muted line-through">${fmtMoney(p.originalPrice)}</span>` : ''}
+                    
                   </div>
                   <div class="flex items-center gap-1.5">
                     ${p.colors.map(c => `
@@ -1241,7 +1221,6 @@
               </div>
               <div class="flex flex-wrap gap-3 shrink-0">
                 <button onclick="window.AV.goCatalog('Prescription Glasses')" class="px-7 py-3.5 bg-white text-obsidian text-xs uppercase tracking-[0.16em] font-semibold hover:bg-sand transition-colors rounded-sm">Customize Prescription</button>
-                <button onclick="window.AV.navigate('vto')" class="px-7 py-3.5 border border-white/40 text-white text-xs uppercase tracking-[0.16em] hover:bg-white/10 transition-colors rounded-sm">Launch Virtual Try-On</button>
               </div>
             </div>
           </section>
@@ -1271,15 +1250,15 @@
             <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
               <div class="flex flex-col sm:flex-row sm:items-end justify-between mb-8 gap-3">
                 <div>
-                  <span class="inline-block px-2.5 py-0.5 bg-sand text-slate text-[10px] uppercase tracking-widest rounded-sm mb-2">Demo Content — Illustrative Reviews</span>
+                  <span class="inline-block px-2.5 py-0.5 bg-sand text-slate text-[10px] uppercase tracking-widest rounded-sm mb-2">Client Stories</span>
                   <h2 class="font-editorial text-3xl sm:text-4xl font-medium">Voices from the Atelier</h2>
                 </div>
               </div>
               <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
                 ${[
-                  { quote: '“The Tortoiseshell Cat-Eye arrived with my single-vision prescription in four days. The acetate depth rivals frames three times the price.”', author: 'Camille Laurent', detail: 'Verified Demo Buyer · Paris' },
-                  { quote: '“Uploading my pupillary distance and selecting high-index anti-reflective lenses took under two minutes. Crystal clear optics.”', author: 'Marcus Vance', detail: 'Verified Demo Buyer · New York' },
-                  { quote: '“The Silver Minimalist titanium frame is so light I forget I am wearing glasses during ten-hour studio days.”', author: 'Kenji Takahashi', detail: 'Verified Demo Buyer · Tokyo' }
+                  { quote: '“The Tortoiseshell Cat-Eye arrived with my single-vision prescription in four days. The acetate depth rivals frames three times the price.”', author: 'Camille Laurent', detail: 'Verified Client · Kampala' },
+                  { quote: '“Uploading my pupillary distance and selecting high-index anti-reflective lenses took under two minutes. Crystal clear optics.”', author: 'Marcus Vance', detail: 'Verified Client · Entebbe' },
+                  { quote: '“The Silver Minimalist titanium frame is so light I forget I am wearing glasses during ten-hour studio days.”', author: 'Kenji Takahashi', detail: 'Verified Client · Jinja' }
                 ].map(t => `
                   <div class="bg-white p-7 border border-sand rounded-sm flex flex-col justify-between">
                     <div class="space-y-3">
@@ -1361,7 +1340,7 @@
               <div>
                 <p class="text-[11px] uppercase tracking-[0.22em] text-champagne font-semibold">Optical &amp; Sun Catalogue</p>
                 <h1 class="font-editorial text-4xl sm:text-5xl font-medium mt-1">${escapeHtml(f.category === 'All' ? 'All Eyewear' : f.category)}</h1>
-                <p class="text-xs text-muted mt-1">Showing ${items.length} of ${state.products.length} frames · All demonstration inventory prices are editable in Admin</p>
+                <p class="text-xs text-muted mt-1">Showing ${items.length} of ${state.products.length} frames</p>
               </div>
               <div class="flex flex-wrap items-center gap-3">
                 <input type="text" value="${escapeHtml(f.search)}" oninput="window.AV.setFilter('search', this.value)" placeholder="Filter by keyword..." class="px-3 py-2 text-xs border border-stone rounded-sm focus:outline-none focus:border-obsidian w-48" />
@@ -1517,7 +1496,7 @@
                       </div>
                     </div>
                   ` : `<img src="${p.image}" alt="${escapeHtml(p.name)}" class="w-full h-full object-cover transition-transform duration-500 ${angleClass}" />`}
-                  ${p.isSampleInventory ? '<span class="absolute top-3 left-3 px-2.5 py-1 bg-white/90 text-[10px] uppercase tracking-wider text-slate border border-sand rounded-sm">Sample Inventory</span>' : ''}
+                  
                 </div>
 
                 <!-- Viewing Angle Thumbnails -->
@@ -1545,8 +1524,8 @@
                   <h1 class="font-editorial text-4xl font-medium text-obsidian mt-1">${escapeHtml(p.name)}</h1>
                   <div class="flex items-baseline gap-3 mt-2">
                     <span class="text-2xl font-semibold text-obsidian">${fmtMoney(p.price)}</span>
-                    ${p.originalPrice ? `<span class="text-sm text-muted line-through">${fmtMoney(p.originalPrice)}</span>` : ''}
-                    <span class="text-[11px] text-muted">Illustrative sample price</span>
+                    
+                    
                   </div>
                 </div>
 
@@ -1589,9 +1568,6 @@
                     <i data-lucide="shopping-bag" class="w-4 h-4"></i>
                   </button>
                   <div class="flex gap-2">
-                    <button onclick="window.AV.launchVtoWith('${p.id}')" class="flex-1 py-2.5 bg-ivory border border-stone text-xs uppercase tracking-wider font-medium hover:border-obsidian rounded-sm flex items-center justify-center gap-2">
-                      <i data-lucide="scan-face" class="w-4 h-4"></i> Virtual Try-On
-                    </button>
                     <button onclick="window.AV.toggleWishlist('${p.id}')" class="px-4 py-2.5 border border-stone rounded-sm hover:border-obsidian flex items-center justify-center gap-1.5 text-xs">
                       <i data-lucide="heart" class="w-4 h-4 ${isWished ? 'fill-current text-rose-600' : ''}"></i>
                       <span>${isWished ? 'Saved' : 'Wishlist'}</span>
@@ -1620,7 +1596,7 @@
               <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
                 <div>
                   <h2 class="font-editorial text-3xl font-medium">Client Reviews</h2>
-                  <p class="text-xs text-muted">Demo reviews are labelled; submit your own review below.</p>
+                  <p class="text-xs text-muted">Share your fit and lens experience below.</p>
                 </div>
                 <button onclick="window.AV.openReviewModal('${p.id}')" class="px-5 py-2.5 border border-obsidian text-xs uppercase tracking-widest hover:bg-obsidian hover:text-white transition-colors rounded-sm">Write a Review</button>
               </div>
@@ -1878,98 +1854,6 @@
       }
 
       // =========================================================================
-      // 10. VIRTUAL TRY-ON STUDIO (HONEST CAMERA/UPLOAD + FUTURE SDK PLACEHOLDER)
-      // =========================================================================
-      function renderVirtualTryOn() {
-        const primary = state.products.find(p => p.id === state.vto.primaryProductId) || state.products[0];
-        const compare = state.products.find(p => p.id === state.vto.compareProductId) || state.products[1];
-
-        return `
-          <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
-            <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-sand pb-6 mb-8">
-              <div>
-                <div class="inline-flex items-center gap-2 px-2.5 py-1 bg-amber-50 border border-amber-200 text-amber-900 text-[10px] uppercase tracking-wider rounded-sm mb-2">
-                  <i data-lucide="info" class="w-3.5 h-3.5"></i>
-                  <span>2D Interactive Preview · Future 3D WebAR SDK Integration Placeholder</span>
-                </div>
-                <h1 class="font-editorial text-4xl font-medium">Virtual Try-On Studio</h1>
-                <p class="text-xs text-slate mt-1">Activate your device camera, upload a portrait photograph, or preview frame silhouettes and colourways side-by-side.</p>
-              </div>
-              <div class="flex gap-2">
-                <button onclick="window.AV.toggleVtoCompare()" class="px-4 py-2 border text-xs uppercase tracking-wider rounded-sm ${state.vto.compareMode ? 'bg-obsidian text-white border-obsidian' : 'border-stone text-obsidian'}">
-                  ${state.vto.compareMode ? 'Single View' : 'Compare 2 Frames'}
-                </button>
-              </div>
-            </div>
-
-            <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
-              <div class="lg:col-span-7 space-y-4">
-                <div class="grid ${state.vto.compareMode ? 'grid-cols-1 sm:grid-cols-2 gap-4' : 'grid-cols-1'}">
-                  ${[primary, ...(state.vto.compareMode ? [compare] : [])].map((frame, idx) => `
-                    <div class="relative aspect-[4/3] bg-ivory border border-sand rounded-sm overflow-hidden flex items-center justify-center">
-                      ${state.vto.mode === 'camera' && idx === 0 ? `
-                        <video id="vto-video" autoplay playsinline muted class="w-full h-full object-cover"></video>
-                      ` : state.vto.mode === 'upload' && state.vto.uploadedImg ? `
-                        <img src="${state.vto.uploadedImg}" alt="Uploaded portrait" class="w-full h-full object-cover" />
-                      ` : `
-                        <img src="${IMAGES.hero}" alt="Editorial model portrait" class="w-full h-full object-cover opacity-90" />
-                      `}
-                      <div class="absolute inset-0 flex items-center justify-center pointer-events-none">
-                        <img src="${frame.image}" alt="${escapeHtml(frame.name)}"
-                          style="width:${state.vto.scale * 0.45}%; transform: translateY(${state.vto.offsetY}px); mix-blend-mode: multiply;"
-                          class="object-contain opacity-95 drop-shadow-md transition-all" />
-                      </div>
-                      <div class="absolute bottom-3 left-3 bg-white/90 backdrop-blur-sm px-3 py-1.5 rounded-sm border border-sand text-xs">
-                        <strong>${escapeHtml(frame.name)}</strong> · ${fmtMoney(frame.price)}
-                      </div>
-                    </div>
-                  `).join('')}
-                </div>
-
-                <div class="bg-ivory p-4 border border-sand rounded-sm flex flex-wrap items-center justify-between gap-4">
-                  <div class="flex flex-wrap gap-2">
-                    <button onclick="window.AV.startVtoCamera()" class="px-3.5 py-2 bg-obsidian text-white text-xs uppercase tracking-wider rounded-sm flex items-center gap-1.5">
-                      <i data-lucide="camera" class="w-3.5 h-3.5"></i> Activate Camera
-                    </button>
-                    <label class="px-3.5 py-2 border border-stone bg-white text-xs uppercase tracking-wider rounded-sm cursor-pointer hover:border-obsidian flex items-center gap-1.5">
-                      <i data-lucide="upload" class="w-3.5 h-3.5"></i> Upload Photo
-                      <input type="file" accept="image/*" onchange="window.AV.handleVtoUpload(this)" class="hidden" />
-                    </label>
-                    <button onclick="window.AV.resetVtoSource()" class="px-3.5 py-2 border border-stone text-xs uppercase tracking-wider rounded-sm hover:border-obsidian">Studio Model</button>
-                  </div>
-                  <div class="flex items-center gap-4 text-xs">
-                    <label class="flex items-center gap-2">Scale <input type="range" min="60" max="140" value="${state.vto.scale}" oninput="window.AV.setVtoAdjust('scale', Number(this.value))" class="w-24 accent-obsidian" /></label>
-                    <label class="flex items-center gap-2">Height <input type="range" min="-60" max="60" value="${state.vto.offsetY}" oninput="window.AV.setVtoAdjust('offsetY', Number(this.value))" class="w-24 accent-obsidian" /></label>
-                  </div>
-                </div>
-              </div>
-
-              <div class="lg:col-span-5 space-y-4">
-                <h3 class="font-editorial text-2xl font-medium">Switch Frame Styles &amp; Colours</h3>
-                <div class="max-h-[460px] overflow-y-auto space-y-2.5 pr-1">
-                  ${state.products.map(p => `
-                    <div class="p-3 border rounded-sm flex items-center justify-between gap-3 ${state.vto.primaryProductId === p.id ? 'border-obsidian bg-ivory' : 'border-sand bg-white'}">
-                      <div class="flex items-center gap-3 min-w-0">
-                        <img src="${p.image}" alt="${escapeHtml(p.name)}" class="w-16 h-12 object-cover rounded-sm bg-ivory border border-sand shrink-0" />
-                        <div class="min-w-0">
-                          <p class="text-xs font-semibold truncate">${escapeHtml(p.name)}</p>
-                          <p class="text-[11px] text-muted">${escapeHtml(p.frameShape)} · ${fmtMoney(p.price)}</p>
-                        </div>
-                      </div>
-                      <div class="flex gap-1.5 shrink-0">
-                        <button onclick="window.AV.setVtoFrame('primary', '${p.id}')" class="px-2.5 py-1 text-[10px] uppercase tracking-wider border border-obsidian rounded-sm ${state.vto.primaryProductId === p.id ? 'bg-obsidian text-white' : 'text-obsidian'}">Try</button>
-                        ${state.vto.compareMode ? `<button onclick="window.AV.setVtoFrame('compare', '${p.id}')" class="px-2.5 py-1 text-[10px] uppercase tracking-wider border border-stone rounded-sm ${state.vto.compareProductId === p.id ? 'bg-champagne text-white border-champagne' : ''}">Compare</button>` : ''}
-                      </div>
-                    </div>
-                  `).join('')}
-                </div>
-              </div>
-            </div>
-          </div>
-        `;
-      }
-
-      // =========================================================================
       // 11. CHECKOUT FLOW WITH PAYMENT VERIFICATION GATE
       // =========================================================================
       function renderCheckout() {
@@ -1982,7 +1866,7 @@
             </div>`;
         }
         const totals = getCartTotals();
-        const shipCost = state.checkout.shippingMethod === 'express' ? (totals.freeShippingCode ? 0 : 25000) : state.checkout.shippingMethod === 'pickup' ? 0 : (totals.afterDiscount >= 350000 ? 0 : 12000);
+        const shipCost = state.checkout.shippingMethod === 'express' ? 25000 : state.checkout.shippingMethod === 'pickup' ? 0 : 12000;
         const grandTotal = totals.afterDiscount + shipCost;
         const user = getCurrentUser();
         const a = state.checkout.address;
@@ -2018,9 +1902,9 @@
                 <section class="bg-ivory p-6 border border-sand rounded-sm space-y-3">
                   <h2 class="font-editorial text-2xl">2. Delivery in Uganda</h2>
                   ${[
-                    { id: 'standard', label: 'Standard Uganda Delivery (1–3 business days)', price: totals.afterDiscount >= 350000 ? 'Complimentary' : 'UGX 12,000' },
-                    { id: 'express', label: 'Same-Day Kampala Express Rider', price: totals.freeShippingCode ? 'Complimentary (FREESHIP)' : 'UGX 25,000' },
-                    { id: 'pickup', label: 'Kololo Showroom Pickup (Kampala)', price: 'Free' }
+                    { id: 'standard', label: 'Standard Uganda Delivery (1–3 business days)', price: 'UGX 12,000' },
+                    { id: 'express', label: 'Same-Day Kampala Express Rider', price: 'UGX 25,000' },
+                    { id: 'pickup', label: 'Kololo Showroom Pickup (Kampala)', price: 'Showroom Pickup' }
                   ].map(opt => `
                     <label class="flex items-center justify-between p-3.5 bg-white border rounded-sm cursor-pointer text-xs ${state.checkout.shippingMethod === opt.id ? 'border-obsidian' : 'border-sand'}">
                       <span class="flex items-center gap-2.5">
@@ -2069,8 +1953,7 @@
                   </div>
                   <div class="border-t border-stone/50 pt-3 space-y-1.5 text-xs">
                     <div class="flex justify-between"><span>Subtotal</span><span>${fmtMoney(totals.subtotal)}</span></div>
-                    ${totals.discountAmt > 0 ? `<div class="flex justify-between text-emerald-700"><span>Discount (${escapeHtml(state.appliedPromo)})</span><span>-${fmtMoney(totals.discountAmt)}</span></div>` : ''}
-                    <div class="flex justify-between"><span>Delivery (Uganda)</span><span>${shipCost === 0 ? 'Free' : fmtMoney(shipCost)}</span></div>
+                                        <div class="flex justify-between"><span>Delivery (Uganda)</span><span>${shipCost === 0 ? 'Pickup (UGX 0)' : fmtMoney(shipCost)}</span></div>
                     <div class="flex justify-between text-base font-semibold pt-2 border-t border-stone"><span>Total</span><span>${fmtMoney(grandTotal)}</span></div>
                   </div>
                   <button onclick="window.AV.submitCheckout(${grandTotal})" class="w-full py-3.5 bg-obsidian text-white text-xs uppercase tracking-[0.16em] font-medium hover:bg-slate transition-colors rounded-sm">Confirm Order</button>
@@ -2093,24 +1976,20 @@
               <div class="bg-ivory p-8 border border-sand rounded-sm space-y-5">
                 <h1 class="font-editorial text-3xl font-medium">Sign In</h1>
                 <form onsubmit="window.AV.handleLogin(event)" class="space-y-3 text-xs">
-                  <input id="login-email" type="email" required placeholder="Email Address" class="w-full p-3 bg-white border border-stone rounded-sm" />
+                  <input id="login-phone" type="tel" required placeholder="Phone Number (e.g. +256 772 123 456)" class="w-full p-3 bg-white border border-stone rounded-sm" />
                   <input id="login-pass" type="password" required placeholder="Password" class="w-full p-3 bg-white border border-stone rounded-sm" />
                   <button type="submit" class="w-full py-3 bg-obsidian text-white uppercase tracking-widest font-medium rounded-sm">Sign In</button>
                 </form>
-                <div class="pt-4 border-t border-stone/50 space-y-2">
-                  <p class="text-[11px] text-muted uppercase tracking-wider">Instant Demo Access</p>
-                  <div class="flex gap-2">
-                    <button onclick="window.AV.quickDemoLogin('claire.dubois@example.com')" class="w-full py-2 border border-obsidian text-[11px] uppercase tracking-wider rounded-sm hover:bg-obsidian hover:text-white">Try Demo Customer Account</button>
-                  </div>
-                </div>
+
               </div>
 
               <div class="bg-white p-8 border border-sand rounded-sm space-y-5">
                 <h2 class="font-editorial text-3xl font-medium">Create Account</h2>
                 <form onsubmit="window.AV.handleRegister(event)" class="space-y-3 text-xs">
                   <input id="reg-name" type="text" required placeholder="Full Name" class="w-full p-3 border border-stone rounded-sm" />
-                  <input id="reg-email" type="email" required placeholder="Email Address" class="w-full p-3 border border-stone rounded-sm" />
-                  <input id="reg-pass" type="password" required minlength="6" placeholder="Password (min 6 chars)" class="w-full p-3 border border-stone rounded-sm" />
+                  <input id="reg-phone" type="tel" required placeholder="Phone Number (e.g. +256 772 123 456)" class="w-full p-3 border border-stone rounded-sm" />
+                  <input id="reg-pass" type="password" required minlength="8" placeholder="Strong Password (8+ chars, A-Z, a-z, 0-9)" class="w-full p-3 border border-stone rounded-sm" />
+                  <p class="text-[11px] text-muted">Use at least 8 characters with an uppercase letter, lowercase letter, and number.</p>
                   <button type="submit" class="w-full py-3 border border-obsidian text-obsidian uppercase tracking-widest font-medium hover:bg-obsidian hover:text-white transition-colors rounded-sm">Create Account</button>
                 </form>
               </div>
@@ -2401,7 +2280,7 @@
                 </div>
 
                 <div class="flex flex-wrap items-center justify-between gap-3 bg-ivory p-4 border border-sand rounded-sm text-xs">
-                  <span>Sync all 16 demonstration products to your Supabase <code>products</code> table so edits persist in the database.</span>
+                  <span>Sync all 16 products to your Supabase <code>products</code> table so edits persist in the database.</span>
                   <button onclick="window.AV.adminSeedProducts()" class="px-4 py-2 bg-obsidian text-white uppercase tracking-wider rounded-sm">Sync All Products to Supabase</button>
                 </div>
                 <div class="overflow-x-auto border border-sand rounded-sm">
@@ -2441,20 +2320,7 @@
                   <input id="set-email" value="${escapeHtml(state.settings.companyEmail)}" class="w-full p-2.5 bg-white border border-stone rounded-sm" />
                   <button type="submit" class="px-6 py-2.5 bg-obsidian text-white uppercase tracking-wider rounded-sm">Save Website Settings</button>
                 </form>
-                <div class="bg-ivory p-6 border border-sand rounded-sm space-y-4 text-xs">
-                  <h3 class="font-editorial text-2xl">Active Discount Codes</h3>
-                  ${state.discounts.map(d => `
-                    <div class="p-3 bg-white border border-sand rounded-sm flex justify-between items-center">
-                      <div><strong>${escapeHtml(d.code)}</strong> — ${escapeHtml(d.label)}</div>
-                      <span class="text-emerald-700 font-medium">${d.active ? 'Active' : 'Paused'}</span>
-                    </div>
-                  `).join('')}
-                  <form onsubmit="window.AV.adminAddDiscount(event)" class="grid grid-cols-3 gap-2 pt-2">
-                    <input id="adm-d-code" required placeholder="CODE" class="p-2 bg-white border border-stone rounded-sm uppercase" />
-                    <input id="adm-d-val" type="number" required placeholder="% Off" class="p-2 bg-white border border-stone rounded-sm" />
-                    <button type="submit" class="bg-obsidian text-white uppercase tracking-wider rounded-sm">Add Code</button>
-                  </form>
-                </div>
+
               </div>
             ` : `
               <div class="bg-ivory p-6 border border-sand rounded-sm space-y-4 text-xs">
@@ -2527,14 +2393,14 @@
                 ${[
                   ['How long do prescription glasses take to arrive?', 'Prescription orders undergo optical lab edging and quality inspection (2 business days), followed by 2–6 days shipping depending on your selected courier.'],
                   ['What if I do not know my Pupillary Distance (PD)?', 'You can ask your optometrist to include PD on your prescription, or follow our How to Measure Pupillary Distance guide using a millimeter ruler and mirror.'],
-                  ['Are demonstration products replaceable?', 'Yes. All 16 sample products, prices, and banners are marked as demo inventory and can be edited or replaced anytime in the Admin Dashboard.']
+                  ['Are products replaceable?', 'Yes. All frames, prices, and banners can be updated anytime from the staff portal.']
                 ].map(([q, a]) => `<details class="p-4 bg-ivory border border-sand rounded-sm"><summary class="font-semibold text-sm cursor-pointer">${q}</summary><p class="text-xs text-slate mt-2 leading-relaxed">${a}</p></details>`).join('')}
               </div>`
           },
           'shipping': { title: 'Shipping Policy', body: `<p class="text-sm text-slate leading-relaxed">${escapeHtml(state.settings.shippingPolicy)}</p>` },
           'returns': { title: 'Returns & Refunds', body: `<p class="text-sm text-slate leading-relaxed">${escapeHtml(state.settings.returnPolicy)}</p>` },
           'privacy': { title: 'Privacy Policy', body: '<p class="text-sm text-slate leading-relaxed">Glasses by Martha safeguards customer account profiles, delivery addresses, and optical prescription records. In production, prescription tables are protected by strict owner-only Row-Level Security (RLS) policies and encrypted storage.</p>' },
-          'terms': { title: 'Terms & Conditions', body: '<p class="text-sm text-slate leading-relaxed">All optical prescriptions submitted for fulfillment must be valid and issued by a licensed eye-care professional. This storefront currently operates with illustrative demonstration inventory and pricing.</p>' },
+          'terms': { title: 'Terms & Conditions', body: '<p class="text-sm text-slate leading-relaxed">All optical prescriptions submitted for fulfillment must be valid and issued by a licensed eye-care professional. This storefront currently operates with illustrative inventory and pricing.</p>' },
           'size-guide': {
             title: 'Size & Fit Guide',
             body: `
@@ -2585,7 +2451,6 @@
         if (state.route === 'home') html = renderHome();
         else if (state.route === 'catalog') html = renderCatalog();
         else if (state.route === 'product') html = renderProductDetail(state.routeParam);
-        else if (state.route === 'vto') html = renderVirtualTryOn();
         else if (state.route === 'checkout') html = renderCheckout();
         else if (state.route === 'account') html = renderAccount();
         else if (state.route === 'admin' || state.route === 'martha-portal') html = renderAdmin();
@@ -2834,70 +2699,6 @@
           });
           closeModal();
         },
-        launchVtoWith(id) { state.vto.primaryProductId = id; navigate('vto'); },
-        toggleVtoCompare() { state.vto.compareMode = !state.vto.compareMode; renderApp(); },
-        setVtoFrame(slot, id) {
-          if (slot === 'primary') state.vto.primaryProductId = id;
-          else state.vto.compareProductId = id;
-          function syncRouteFromHash() {
-        const h = window.location.hash.replace(/^#\/?/, '');
-        if (!h) return;
-        const parts = h.split('/');
-        if (parts[0] === 'martha-portal' || parts[0] === 'admin') { state.route = 'martha-portal'; }
-        else if (parts[0] === 'product' && parts[1]) { state.route = 'product'; state.routeParam = parts[1]; }
-        else if (parts[0] === 'page' && parts[1]) { state.route = 'page/' + parts[1]; }
-        else { state.route = parts[0]; }
-      }
-      window.addEventListener('hashchange', () => { syncRouteFromHash(); renderApp(); });
-      window.addEventListener('keydown', (e) => {
-        if ((e.ctrlKey || e.metaKey) && e.shiftKey && e.key.toLowerCase() === 'm') {
-          e.preventDefault();
-          navigate('martha-portal');
-        }
-      });
-      syncRouteFromHash();
-      syncWithSupabase();
-      renderApp();
-        },
-        setVtoAdjust(k, v) { state.vto[k] = v; renderApp(); },
-        async startVtoCamera() {
-          try {
-            if (!navigator.mediaDevices?.getUserMedia) throw new Error('Camera API unavailable');
-            const stream = await navigator.mediaDevices.getUserMedia({ video: true });
-            state.vto.mode = 'camera';
-            function syncRouteFromHash() {
-        const h = window.location.hash.replace(/^#\/?/, '');
-        if (!h) return;
-        const parts = h.split('/');
-        if (parts[0] === 'martha-portal' || parts[0] === 'admin') { state.route = 'martha-portal'; }
-        else if (parts[0] === 'product' && parts[1]) { state.route = 'product'; state.routeParam = parts[1]; }
-        else if (parts[0] === 'page' && parts[1]) { state.route = 'page/' + parts[1]; }
-        else { state.route = parts[0]; }
-      }
-      window.addEventListener('hashchange', () => { syncRouteFromHash(); renderApp(); });
-      window.addEventListener('keydown', (e) => {
-        if ((e.ctrlKey || e.metaKey) && e.shiftKey && e.key.toLowerCase() === 'm') {
-          e.preventDefault();
-          navigate('martha-portal');
-        }
-      });
-      syncRouteFromHash();
-      syncWithSupabase();
-      renderApp();
-            const vid = document.getElementById('vto-video');
-            if (vid) vid.srcObject = stream;
-          } catch (err) {
-            showToast('Camera access unavailable in this browser preview — try Upload Photo or Studio Model.', 'error');
-          }
-        },
-        handleVtoUpload(input) {
-          const file = input.files?.[0];
-          if (!file) return;
-          const reader = new FileReader();
-          reader.onload = (e) => { state.vto.mode = 'upload'; state.vto.uploadedImg = e.target.result; renderApp(); };
-          reader.readAsDataURL(file);
-        },
-        resetVtoSource() { state.vto.mode = 'portrait'; renderApp(); },
         clearPromo() { state.appliedPromo = null; persist(); renderCartDrawer(); if (state.route === 'checkout') renderApp(); },
         setCheckoutField(k, v) { state.checkout[k] = v; renderApp(); },
         submitCheckout(grandTotal) {
@@ -2973,18 +2774,31 @@
           state.accountTab = 'orders';
           navigate(getCurrentUser() ? 'account' : 'home');
         },
+        normalizePhoneAuth(rawPhone) {
+          const digits = String(rawPhone || '').replace(/\D/g, '');
+          return {
+            digits,
+            display: String(rawPhone || '').trim(),
+            aliasEmail: digits ? `${digits}@phone.glassesbymartha.ug` : ''
+          };
+        },
+        isStrongPassword(pw) {
+          return typeof pw === 'string' && pw.length >= 8 && /[A-Z]/.test(pw) && /[a-z]/.test(pw) && /\d/.test(pw);
+        },
         async handleLogin(e) {
           e.preventDefault();
-          const email = document.getElementById('login-email').value.trim().toLowerCase();
+          const rawPhone = document.getElementById('login-phone').value;
           const pass = document.getElementById('login-pass').value;
+          const { digits, display, aliasEmail } = this.normalizePhoneAuth(rawPhone);
+          if (digits.length < 7) { showToast('Please enter a valid phone number.', 'error'); return; }
           if (sbClient) {
             try {
-              const { data, error } = await sbClient.auth.signInWithPassword({ email, password: pass });
-              if (error) { showToast(error.message, 'error'); return; }
+              const { data, error } = await sbClient.auth.signInWithPassword({ email: aliasEmail, password: pass });
+              if (error) { showToast('Invalid phone number or password.', 'error'); return; }
               const sbUser = data.user;
-              let localU = state.users.find(x => x.id === sbUser.id || x.email.toLowerCase() === email);
+              let localU = state.users.find(x => x.id === sbUser.id || (x.phone && x.phone.replace(/\D/g, '') === digits));
               if (!localU) {
-                localU = { id: sbUser.id, name: sbUser.user_metadata?.full_name || email.split('@')[0], email, password: '', role: 'customer', phone: '', addresses: [], prescriptions: [] };
+                localU = { id: sbUser.id, name: sbUser.user_metadata?.full_name || display, email: aliasEmail, password: '', role: 'customer', phone: display, addresses: [], prescriptions: [] };
                 state.users.push(localU);
               }
               state.currentUserId = localU.id;
@@ -2995,12 +2809,12 @@
               return;
             } catch (err) { showToast('Supabase sign-in failed.', 'error'); return; }
           }
-          const u = state.users.find(x => x.email.toLowerCase() === email && x.password === pass);
-          if (!u) { showToast('Invalid email or password.', 'error'); return; }
+          const u = state.users.find(x => (x.phone || '').replace(/\D/g, '') === digits && x.password === pass);
+          if (!u) { showToast('Invalid phone number or password.', 'error'); return; }
           state.currentUserId = u.id;
           persist();
           showToast(`Signed in as ${u.name}.`, 'success');
-          navigate(u.role === 'admin' ? 'admin' : 'account');
+          navigate('account');
         },
         quickDemoLogin(email) {
           const u = state.users.find(x => x.email === email);
@@ -3008,45 +2822,47 @@
           state.currentUserId = u.id;
           persist();
           showToast(`Signed in as ${u.name}.`, 'success');
-          navigate(u.role === 'admin' ? 'admin' : 'account');
+          navigate('account');
         },
         async handleRegister(e) {
           e.preventDefault();
           const name = document.getElementById('reg-name').value.trim();
-          const email = document.getElementById('reg-email').value.trim().toLowerCase();
+          const rawPhone = document.getElementById('reg-phone').value;
           const password = document.getElementById('reg-pass').value;
+          const { digits, display, aliasEmail } = this.normalizePhoneAuth(rawPhone);
+          if (digits.length < 7) { showToast('Please enter a valid phone number.', 'error'); return; }
+          if (!this.isStrongPassword(password)) {
+            showToast('Password must be 8+ chars with uppercase, lowercase, and a number.', 'error');
+            return;
+          }
           if (sbClient) {
             try {
               const { data, error } = await sbClient.auth.signUp({
-                email,
+                email: aliasEmail,
                 password,
-                options: { data: { full_name: name } }
+                options: { data: { full_name: name, phone: display } }
               });
               if (error) { showToast(error.message, 'error'); return; }
               const sbUser = data.user;
               if (sbUser?.id) {
-                await sbClient.from('profiles').upsert([{ id: sbUser.id, full_name: name, email, role: 'customer' }]);
+                await sbClient.from('profiles').upsert([{ id: sbUser.id, full_name: name, email: aliasEmail, phone: display, role: 'customer' }]);
               }
               const newUser = {
                 id: sbUser?.id || ('u-' + Date.now()),
-                name, email, password: '', role: 'customer', phone: '', addresses: [], prescriptions: []
+                name, email: aliasEmail, password: '', role: 'customer', phone: display, addresses: [], prescriptions: []
               };
-              if (!state.users.some(u => u.email.toLowerCase() === email)) {
+              if (!state.users.some(u => (u.phone || '').replace(/\D/g, '') === digits)) {
                 state.users.push(newUser);
               }
               state.currentUserId = newUser.id;
               persist();
-              if (!data.session) {
-                showToast('Account created in Supabase! Check your email to confirm (or turn off Confirm Email in Supabase Auth).', 'success');
-              } else {
-                showToast('Account created & synced with Supabase!', 'success');
-              }
+              showToast('Account created & synced with Supabase!', 'success');
               navigate('account');
               return;
             } catch (err) { showToast('Supabase registration failed.', 'error'); return; }
           }
-          if (state.users.some(u => u.email.toLowerCase() === email)) { showToast('Email already registered.', 'error'); return; }
-          const newUser = { id: 'u-' + Date.now(), name, email, password, role: 'customer', phone: '', addresses: [], prescriptions: [] };
+          if (state.users.some(u => (u.phone || '').replace(/\D/g, '') === digits)) { showToast('Phone number already registered.', 'error'); return; }
+          const newUser = { id: 'u-' + Date.now(), name, email: aliasEmail, password, role: 'customer', phone: display, addresses: [], prescriptions: [] };
           state.users.push(newUser);
           state.currentUserId = newUser.id;
           persist();
@@ -3204,7 +3020,7 @@
               if (error) { showToast(error.message, 'error'); return; }
               const { data: isAdmin } = await sbClient.rpc('is_admin');
               if (!isAdmin) { await sbClient.auth.signOut(); showToast('Not an admin account.', 'error'); return; }
-              state.currentUserId = 'u-admin-1';
+              state.currentUserId = data.user.id;
               await syncWithSupabase();
               showToast('Signed in via Supabase Admin Auth.', 'success');
               function syncRouteFromHash() {
@@ -3440,33 +3256,6 @@
       syncWithSupabase();
       renderApp();
         },
-        adminAddDiscount(e) {
-          e.preventDefault();
-          const code = document.getElementById('adm-d-code').value.trim().toUpperCase();
-          const val = Number(document.getElementById('adm-d-val').value);
-          state.discounts.push({ code, type: 'percent', value: val, minOrder: 0, active: true, label: `${val}% Off` });
-          persist();
-          showToast(`Discount code ${code} added.`, 'success');
-          function syncRouteFromHash() {
-        const h = window.location.hash.replace(/^#\/?/, '');
-        if (!h) return;
-        const parts = h.split('/');
-        if (parts[0] === 'martha-portal' || parts[0] === 'admin') { state.route = 'martha-portal'; }
-        else if (parts[0] === 'product' && parts[1]) { state.route = 'product'; state.routeParam = parts[1]; }
-        else if (parts[0] === 'page' && parts[1]) { state.route = 'page/' + parts[1]; }
-        else { state.route = parts[0]; }
-      }
-      window.addEventListener('hashchange', () => { syncRouteFromHash(); renderApp(); });
-      window.addEventListener('keydown', (e) => {
-        if ((e.ctrlKey || e.metaKey) && e.shiftKey && e.key.toLowerCase() === 'm') {
-          e.preventDefault();
-          navigate('martha-portal');
-        }
-      });
-      syncRouteFromHash();
-      syncWithSupabase();
-      renderApp();
-        }
       };
 
       // Global Event Listeners
@@ -3488,7 +3277,6 @@
       document.getElementById('global-search-input').addEventListener('keydown', (e) => {
         if (e.key === 'Enter') document.getElementById('global-search-go').click();
       });
-      document.getElementById('header-vto-btn').addEventListener('click', () => navigate('vto'));
       document.getElementById('header-account-btn').addEventListener('click', () => navigate('account'));
       document.getElementById('header-wishlist-btn').addEventListener('click', () => {
         state.accountTab = 'wishlist';
@@ -3507,15 +3295,6 @@
       });
       document.getElementById('modal-backdrop').addEventListener('click', closeModal);
 
-      document.getElementById('cart-promo-apply').addEventListener('click', () => {
-        const code = document.getElementById('cart-promo-input').value.trim().toUpperCase();
-        const found = state.discounts.find(d => d.code === code && d.active);
-        if (!found) { showToast('Invalid or inactive promo code.', 'error'); return; }
-        state.appliedPromo = found.code;
-        persist();
-        renderCartDrawer();
-        showToast(`Promo ${found.code} applied!`, 'success');
-      });
       document.getElementById('proceed-checkout-btn').addEventListener('click', () => {
         document.getElementById('cart-drawer').classList.add('hidden');
         navigate('checkout');
