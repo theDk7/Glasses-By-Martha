@@ -260,28 +260,15 @@
           if (ords) state.orders = ords;
           const { data: enqs } = await sbClient.from('enquiries').select('*').order('created_at', { ascending: false });
           if (enqs) state.enquiries = enqs;
-          function syncRouteFromHash() {
-        const h = window.location.hash.replace(/^#\/?/, '');
-        if (!h) return;
-        const parts = h.split('/');
-        if (parts[0] === 'martha-portal' || parts[0] === 'admin') { state.route = 'martha-portal'; }
-        else if (parts[0] === 'product' && parts[1]) { state.route = 'product'; state.routeParam = parts[1]; }
-        else if (parts[0] === 'page' && parts[1]) { state.route = 'page/' + parts[1]; }
-        else { state.route = parts[0]; }
-      }
-      window.addEventListener('hashchange', () => { syncRouteFromHash(); renderApp(); });
-      window.addEventListener('keydown', (e) => {
-        if ((e.ctrlKey || e.metaKey) && e.shiftKey && e.key.toLowerCase() === 'm') {
-          e.preventDefault();
-          navigate('martha-portal');
-        }
-      });
-      syncRouteFromHash();
-      syncWithSupabase();
-      renderApp();
+          const { data: profs } = await sbClient.from('profiles').select('*').order('created_at', { ascending: false });
+          if (profs && profs.length) {
+            state.users = profs.map(pr => ({
+              id: pr.id, name: pr.full_name || pr.email, email: pr.email, password: '', role: pr.role || 'customer', phone: pr.phone || '', addresses: [], prescriptions: []
+            }));
+          }
+          renderApp();
         } catch (e) {}
       }
-
 
       // =========================================================================
       // 1. INITIAL DEMO DATA & IMAGE ASSET MAP (18 GENERATED IMAGES)
@@ -2464,8 +2451,13 @@
               </div>
             ` : `
               <div class="bg-ivory p-6 border border-sand rounded-sm space-y-4 text-xs">
-                <h3 class="font-editorial text-2xl">Supabase + GitHub + Cloudflare Pages Deployment</h3>
-                <p class="text-slate">1. Run <code>supabase/schema.sql</code> in your Supabase SQL Editor. 2. Create your secret admin account in Supabase Auth and insert their user ID into <code>admin_users</code>. 3. Paste your <code>SUPABASE_URL</code> and <code>SUPABASE_ANON_KEY</code> into <code>window.MARTHA_CONFIG</code> in <code>index.html</code>. 4. Push to GitHub and deploy on Cloudflare Pages (no build command needed).</p>
+                <h3 class="font-editorial text-2xl">Supabase + GitHub + Cloudflare Pages Status</h3>
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                  <div class="p-3 bg-white border border-sand rounded-sm"><strong>Supabase SDK:</strong> ${window.supabase ? 'Loaded' : 'Not Loaded'}</div>
+                  <div class="p-3 bg-white border border-sand rounded-sm"><strong>SUPABASE_URL:</strong> ${window.MARTHA_CONFIG.SUPABASE_URL ? 'Configured' : 'Empty (Local Mode)'}</div>
+                  <div class="p-3 bg-white border border-sand rounded-sm"><strong>SUPABASE_ANON_KEY:</strong> ${window.MARTHA_CONFIG.SUPABASE_ANON_KEY ? 'Configured' : 'Empty (Local Mode)'}</div>
+                </div>
+                <p class="text-slate">1. Run <code>supabase/schema.sql</code> in your Supabase SQL Editor (creates <code>profiles</code>, <code>products</code>, <code>orders</code>, <code>enquiries</code>, and <code>admin_users</code>). 2. Paste your <code>SUPABASE_URL</code> and <code>SUPABASE_ANON_KEY</code> into <code>window.MARTHA_CONFIG</code> in <code>index.html</code>. 3. Push to GitHub and deploy on Cloudflare Pages.</p>
               </div>
             `}
           </div>
@@ -2923,7 +2915,7 @@
           const totals = getCartTotals();
           const ordId = 'GBM-ORD-' + Math.floor(1000 + Math.random() * 9000);
           const isCod = state.checkout.paymentMethod === 'cod';
-          state.orders.unshift({
+          const orderObj = {
             id: ordId,
             userId: state.currentUserId || 'guest',
             customerName: name,
@@ -2940,7 +2932,21 @@
             total: grandTotal,
             shippingAddress: `Uganda (${phone})`,
             items: state.cart.map(i => ({ ...i }))
-          });
+          };
+          state.orders.unshift(orderObj);
+          if (sbClient) {
+            sbClient.from('orders').insert([{
+              id: ordId,
+              customer_name: name,
+              customer_phone: phone,
+              payment_method: orderObj.paymentMethod,
+              payment_status: orderObj.paymentStatus,
+              status: 'Confirmed',
+              shipping_method: orderObj.shippingMethod,
+              total: grandTotal,
+              items: orderObj.items
+            }]).then(() => {});
+          }
           state.cart.forEach(ci => {
             const prod = state.products.find(p => p.id === ci.productId);
             if (prod) prod.stock = Math.max(0, prod.stock - ci.qty);
@@ -2955,10 +2961,28 @@
           state.accountTab = 'orders';
           navigate(getCurrentUser() ? 'account' : 'home');
         },
-        handleLogin(e) {
+        async handleLogin(e) {
           e.preventDefault();
           const email = document.getElementById('login-email').value.trim().toLowerCase();
           const pass = document.getElementById('login-pass').value;
+          if (sbClient) {
+            try {
+              const { data, error } = await sbClient.auth.signInWithPassword({ email, password: pass });
+              if (error) { showToast(error.message, 'error'); return; }
+              const sbUser = data.user;
+              let localU = state.users.find(x => x.id === sbUser.id || x.email.toLowerCase() === email);
+              if (!localU) {
+                localU = { id: sbUser.id, name: sbUser.user_metadata?.full_name || email.split('@')[0], email, password: '', role: 'customer', phone: '', addresses: [], prescriptions: [] };
+                state.users.push(localU);
+              }
+              state.currentUserId = localU.id;
+              persist();
+              await syncWithSupabase();
+              showToast(`Signed in as ${localU.name}.`, 'success');
+              navigate('account');
+              return;
+            } catch (err) { showToast('Supabase sign-in failed.', 'error'); return; }
+          }
           const u = state.users.find(x => x.email.toLowerCase() === email && x.password === pass);
           if (!u) { showToast('Invalid email or password.', 'error'); return; }
           state.currentUserId = u.id;
@@ -2974,11 +2998,41 @@
           showToast(`Signed in as ${u.name}.`, 'success');
           navigate(u.role === 'admin' ? 'admin' : 'account');
         },
-        handleRegister(e) {
+        async handleRegister(e) {
           e.preventDefault();
           const name = document.getElementById('reg-name').value.trim();
           const email = document.getElementById('reg-email').value.trim().toLowerCase();
           const password = document.getElementById('reg-pass').value;
+          if (sbClient) {
+            try {
+              const { data, error } = await sbClient.auth.signUp({
+                email,
+                password,
+                options: { data: { full_name: name } }
+              });
+              if (error) { showToast(error.message, 'error'); return; }
+              const sbUser = data.user;
+              if (sbUser?.id) {
+                await sbClient.from('profiles').upsert([{ id: sbUser.id, full_name: name, email, role: 'customer' }]);
+              }
+              const newUser = {
+                id: sbUser?.id || ('u-' + Date.now()),
+                name, email, password: '', role: 'customer', phone: '', addresses: [], prescriptions: []
+              };
+              if (!state.users.some(u => u.email.toLowerCase() === email)) {
+                state.users.push(newUser);
+              }
+              state.currentUserId = newUser.id;
+              persist();
+              if (!data.session) {
+                showToast('Account created in Supabase! Check your email to confirm (or turn off Confirm Email in Supabase Auth).', 'success');
+              } else {
+                showToast('Account created & synced with Supabase!', 'success');
+              }
+              navigate('account');
+              return;
+            } catch (err) { showToast('Supabase registration failed.', 'error'); return; }
+          }
           if (state.users.some(u => u.email.toLowerCase() === email)) { showToast('Email already registered.', 'error'); return; }
           const newUser = { id: 'u-' + Date.now(), name, email, password, role: 'customer', phone: '', addresses: [], prescriptions: [] };
           state.users.push(newUser);
