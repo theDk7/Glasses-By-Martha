@@ -1913,9 +1913,15 @@
         const grandTotal = totals.afterDiscount + shipCost;
         const user = getCurrentUser();
         const a = state.checkout.address;
-        if (user) {
-          if (!a.name) a.name = user.name || '';
-          if (!a.phone) a.phone = user.phone || user.addresses?.[0]?.phone || '';
+        const savedName = (user?.name || '').trim();
+        const savedPhone = (user?.phone || user?.addresses?.[0]?.phone || '').trim();
+        const hasSavedProfileDetails = !!(user && savedName && savedPhone);
+        if (hasSavedProfileDetails && !state.checkout.editDetails) {
+          a.name = savedName;
+          a.phone = savedPhone;
+        } else if (user) {
+          if (!a.name) a.name = savedName;
+          if (!a.phone) a.phone = savedPhone;
         }
         if (!['momo', 'cod'].includes(state.checkout.paymentMethod)) {
           state.checkout.paymentMethod = 'momo';
@@ -1928,21 +1934,34 @@
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-10">
               <div class="lg:col-span-7 space-y-8">
                 <section class="bg-ivory p-6 border border-sand rounded-sm space-y-4">
-                  <h2 class="font-editorial text-2xl">1. Customer Details</h2>
-                  <p class="text-xs text-slate">Enter your name and phone number so our Kampala team can coordinate delivery.</p>
-                  <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
-                    <div>
-                      <label class="block font-semibold mb-1.5">Full Name *</label>
-                      <input id="chk-name" type="text" value="${escapeHtml(a.name)}" placeholder="e.g. Martha Namukasa" class="w-full p-3 bg-white border border-stone rounded-sm" />
+                  <div class="flex items-center justify-between gap-2">
+                    <h2 class="font-editorial text-2xl">1. Customer Details</h2>
+                    ${hasSavedProfileDetails ? `<button type="button" onclick="window.AV.toggleCheckoutEditDetails()" class="text-xs underline underline-offset-4 text-slate hover:text-obsidian">${state.checkout.editDetails ? 'Use Saved Profile' : 'Edit Details'}</button>` : ''}
+                  </div>
+                  ${hasSavedProfileDetails && !state.checkout.editDetails ? `
+                    <div class="p-4 bg-white border border-sand rounded-sm text-xs space-y-1.5">
+                      <p class="text-[11px] uppercase tracking-wider text-champagne font-semibold">Saved on Your Profile — Please Confirm</p>
+                      <p><strong>Name:</strong> ${escapeHtml(savedName)}</p>
+                      <p><strong>Phone:</strong> ${escapeHtml(savedPhone)}</p>
                     </div>
-                    <div>
-                      <label class="block font-semibold mb-1.5">Phone Number *</label>
-                      <input id="chk-phone" type="tel" value="${escapeHtml(a.phone)}" placeholder="e.g. +256 772 123 456" class="w-full p-3 bg-white border border-stone rounded-sm" />
+                    <input id="chk-name" type="hidden" value="${escapeHtml(savedName)}" />
+                    <input id="chk-phone" type="hidden" value="${escapeHtml(savedPhone)}" />
+                  ` : `
+                    <p class="text-xs text-slate">Enter your name and phone number once—if you're signed in, we'll save them to your profile for future orders.</p>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
+                      <div>
+                        <label class="block font-semibold mb-1.5">Full Name *</label>
+                        <input id="chk-name" type="text" value="${escapeHtml(a.name)}" placeholder="e.g. Martha Namukasa" class="w-full p-3 bg-white border border-stone rounded-sm" />
+                      </div>
+                      <div>
+                        <label class="block font-semibold mb-1.5">Phone Number *</label>
+                        <input id="chk-phone" type="tel" value="${escapeHtml(a.phone)}" placeholder="e.g. 0772 123 456" class="w-full p-3 bg-white border border-stone rounded-sm" />
+                      </div>
                     </div>
-                    <div class="sm:col-span-2">
-                      <label class="block font-semibold mb-1.5">Order Note (Optional)</label>
-                      <textarea id="chk-note" rows="2" placeholder="Delivery landmark, gate color, preferred time, or special request..." class="w-full p-3 bg-white border border-stone rounded-sm">${escapeHtml(state.checkout.note || '')}</textarea>
-                    </div>
+                  `}
+                  <div class="text-xs">
+                    <label class="block font-semibold mb-1.5">Order Note (Optional)</label>
+                    <textarea id="chk-note" rows="2" placeholder="Delivery landmark, gate color, preferred time, or special request..." class="w-full p-3 bg-white border border-stone rounded-sm">${escapeHtml(state.checkout.note || '')}</textarea>
                   </div>
                 </section>
 
@@ -2924,9 +2943,14 @@
             </div>
           `, 'max-w-3xl');
         },
-        submitCheckout(grandTotal) {
+        toggleCheckoutEditDetails() {
+          state.checkout.editDetails = !state.checkout.editDetails;
+          renderApp();
+        },
+        async submitCheckout(grandTotal) {
           const name = document.getElementById('chk-name').value.trim();
-          const phone = document.getElementById('chk-phone').value.trim();
+          const rawPhone = document.getElementById('chk-phone').value.trim();
+          const phone = rawPhone ? (this.normalizePhoneAuth(rawPhone).display || rawPhone) : '';
           const note = (document.getElementById('chk-note')?.value || '').trim();
           state.checkout.address.name = name;
           state.checkout.address.phone = phone;
@@ -2934,6 +2958,15 @@
           if (!name || !phone) {
             showToast('Please enter both your name and phone number.', 'error');
             return;
+          }
+          const user = getCurrentUser();
+          if (user && (!user.name || !user.phone)) {
+            user.name = user.name || name;
+            user.phone = user.phone || phone;
+            persist();
+            if (sbClient) {
+              sbClient.from('profiles').upsert([{ id: user.id, full_name: user.name, email: user.email, phone: user.phone, role: user.role || 'customer' }]).then(() => {});
+            }
           }
           const pmLabel = state.checkout.paymentMethod === 'cod' ? 'Cash on Delivery' : 'Mobile Money (MTN / Airtel)';
           openModal(`
@@ -3183,14 +3216,31 @@
         },
         logout() { state.currentUserId = null; persist(); showToast('Signed out.'); navigate('home'); },
         setAccountTab(t) { state.accountTab = t; renderApp(); },
-        updateProfile(e) {
+        async updateProfile(e) {
           e.preventDefault();
           const u = getCurrentUser();
           if (!u) return;
-          u.name = document.getElementById('prof-name').value.trim();
-          u.phone = document.getElementById('prof-phone').value.trim();
+          const newName = document.getElementById('prof-name').value.trim();
+          const rawPhone = document.getElementById('prof-phone').value.trim();
+          const normPhone = rawPhone ? (this.normalizePhoneAuth(rawPhone).display || rawPhone) : '';
+          u.name = newName;
+          u.phone = normPhone;
+          state.checkout.address.name = newName;
+          state.checkout.address.phone = normPhone;
+          state.checkout.editDetails = false;
           persist();
-          showToast('Profile updated.', 'success');
+          if (sbClient) {
+            const { error } = await sbClient.from('profiles').upsert([{
+              id: u.id,
+              full_name: u.name,
+              email: u.email,
+              phone: u.phone,
+              role: u.role || 'customer'
+            }]);
+            if (error) { showToast('Saved locally, but Supabase profile sync failed: ' + error.message, 'error'); return; }
+          }
+          showToast('Profile saved!', 'success');
+          renderApp();
           function syncRouteFromHash() {
         const h = window.location.hash.replace(/^#\/?/, '');
         if (!h) return;
