@@ -1127,30 +1127,6 @@
             </div>
           </section>
 
-          <!-- Shop By Category -->
-          <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
-            <div class="flex flex-col sm:flex-row sm:items-end justify-between mb-8 gap-3">
-              <div>
-                <p class="text-[11px] uppercase tracking-[0.22em] text-champagne font-semibold">Curated Optical Categories</p>
-                <h2 class="font-editorial text-3xl sm:text-4xl font-medium mt-1">Shop by Category</h2>
-              </div>
-              <button onclick="window.AV.goCatalog('All')" class="text-xs uppercase tracking-widest underline underline-offset-4 text-obsidian hover:text-champagne">View Full Catalogue (${state.products.length})</button>
-            </div>
-            <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3">
-              ${state.categories.map(cat => {
-                const count = state.products.filter(p => p.category === cat || p.tags.includes(cat)).length;
-                return `
-                  <button onclick="window.AV.goCatalog('${escapeHtml(cat)}')" class="group text-left p-5 bg-ivory hover:bg-obsidian hover:text-white border border-sand transition-all rounded-sm flex items-center justify-between">
-                    <div>
-                      <span class="block font-editorial text-xl font-medium">${escapeHtml(cat)}</span>
-                      <span class="text-[11px] text-muted group-hover:text-stone mt-0.5 block">${count} ${count === 1 ? 'frame' : 'frames'}</span>
-                    </div>
-                    <i data-lucide="arrow-up-right" class="w-4 h-4 text-muted group-hover:text-champagne transition-colors"></i>
-                  </button>`;
-              }).join('')}
-            </div>
-          </section>
-
           <!-- Best-Selling Glasses -->
           <section class="bg-ivory/60 py-16 border-y border-sand">
             <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -1976,7 +1952,7 @@
               <div class="bg-ivory p-8 border border-sand rounded-sm space-y-5">
                 <h1 class="font-editorial text-3xl font-medium">Sign In</h1>
                 <form onsubmit="window.AV.handleLogin(event)" class="space-y-3 text-xs">
-                  <input id="login-phone" type="tel" required placeholder="Phone Number (e.g. +256 772 123 456)" class="w-full p-3 bg-white border border-stone rounded-sm" />
+                  <input id="login-phone" type="tel" required placeholder="Phone Number (e.g. 0772 123 456)" class="w-full p-3 bg-white border border-stone rounded-sm" />
                   <input id="login-pass" type="password" required placeholder="Password" class="w-full p-3 bg-white border border-stone rounded-sm" />
                   <button type="submit" class="w-full py-3 bg-obsidian text-white uppercase tracking-widest font-medium rounded-sm">Sign In</button>
                 </form>
@@ -1987,7 +1963,7 @@
                 <h2 class="font-editorial text-3xl font-medium">Create Account</h2>
                 <form onsubmit="window.AV.handleRegister(event)" class="space-y-3 text-xs">
                   <input id="reg-name" type="text" required placeholder="Full Name" class="w-full p-3 border border-stone rounded-sm" />
-                  <input id="reg-phone" type="tel" required placeholder="Phone Number (e.g. +256 772 123 456)" class="w-full p-3 border border-stone rounded-sm" />
+                  <input id="reg-phone" type="tel" required placeholder="Phone Number (e.g. 0772 123 456)" class="w-full p-3 border border-stone rounded-sm" />
                   <input id="reg-pass" type="password" required minlength="8" placeholder="Strong Password (8+ chars, A-Z, a-z, 0-9)" class="w-full p-3 border border-stone rounded-sm" />
                   <p class="text-[11px] text-muted">Use at least 8 characters with an uppercase letter, lowercase letter, and number.</p>
                   <button type="submit" class="w-full py-3 border border-obsidian text-obsidian uppercase tracking-widest font-medium hover:bg-obsidian hover:text-white transition-colors rounded-sm">Create Account</button>
@@ -2274,6 +2250,16 @@
                     <input id="adm-p-mat" required placeholder="Material (e.g. Acetate)" class="p-2 bg-white border border-stone rounded-sm" />
                     <input id="adm-p-shape" required placeholder="Shape (e.g. Round)" class="p-2 bg-white border border-stone rounded-sm" />
                     <input id="adm-p-stock" type="number" required value="15" placeholder="Stock" class="p-2 bg-white border border-stone rounded-sm" />
+                    <div class="col-span-full flex flex-col sm:flex-row sm:items-center gap-3 p-3 bg-white border border-stone rounded-sm">
+                      <div class="w-16 h-12 bg-ivory border border-sand rounded-sm overflow-hidden flex items-center justify-center shrink-0">
+                        <img id="adm-p-img-preview" src="" alt="Preview" class="w-full h-full object-cover hidden" />
+                        <span id="adm-p-img-placeholder" class="text-[10px] text-muted text-center px-1">No photo</span>
+                      </div>
+                      <div class="flex-1">
+                        <label for="adm-p-img" class="block font-semibold text-obsidian mb-1">Upload Glasses Photo</label>
+                        <input id="adm-p-img" type="file" accept="image/*" onchange="window.AV.handleAdminProductImage(event)" class="block w-full text-[11px] text-slate file:mr-3 file:py-1.5 file:px-3 file:rounded-sm file:border-0 file:bg-obsidian file:text-white file:text-[11px] file:uppercase file:tracking-wider hover:file:bg-slate cursor-pointer" />
+                      </div>
+                    </div>
                     <input id="adm-p-desc" required placeholder="Description" class="col-span-full p-2 bg-white border border-stone rounded-sm" />
                     <button type="submit" class="col-span-full py-2.5 bg-obsidian text-white uppercase tracking-wider rounded-sm">Publish Product</button>
                   </form>
@@ -2775,10 +2761,18 @@
           navigate(getCurrentUser() ? 'account' : 'home');
         },
         normalizePhoneAuth(rawPhone) {
-          const digits = String(rawPhone || '').replace(/\D/g, '');
+          let digits = String(rawPhone || '').replace(/\D/g, '');
+          if (digits.length === 10 && digits.startsWith('0')) {
+            digits = '256' + digits.slice(1);
+          } else if (digits.length === 9 && (digits.startsWith('7') || digits.startsWith('3'))) {
+            digits = '256' + digits;
+          }
+          const display = (digits.length === 12 && digits.startsWith('256'))
+            ? `+256 ${digits.slice(3, 6)} ${digits.slice(6, 9)} ${digits.slice(9, 12)}`
+            : String(rawPhone || '').trim();
           return {
             digits,
-            display: String(rawPhone || '').trim(),
+            display,
             aliasEmail: digits ? `${digits}@phone.glassesbymartha.ug` : ''
           };
         },
@@ -3161,6 +3155,33 @@
           if (error) { showToast('Supabase product sync failed: ' + error.message, 'error'); return; }
           showToast(`Synced ${rows.length} products to Supabase!`, 'success');
         },
+        handleAdminProductImage(e) {
+          const file = e.target.files?.[0];
+          if (!file) return;
+          const reader = new FileReader();
+          reader.onload = (ev) => {
+            const img = new Image();
+            img.onload = () => {
+              const maxW = 900;
+              const scale = Math.min(1, maxW / img.width);
+              const canvas = document.createElement('canvas');
+              canvas.width = Math.round(img.width * scale);
+              canvas.height = Math.round(img.height * scale);
+              const ctx = canvas.getContext('2d');
+              ctx.fillStyle = '#F7F5F2';
+              ctx.fillRect(0, 0, canvas.width, canvas.height);
+              ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+              const dataUrl = canvas.toDataURL('image/jpeg', 0.84);
+              window._admNewProductImg = dataUrl;
+              const prev = document.getElementById('adm-p-img-preview');
+              const ph = document.getElementById('adm-p-img-placeholder');
+              if (prev) { prev.src = dataUrl; prev.classList.remove('hidden'); }
+              if (ph) { ph.classList.add('hidden'); }
+            };
+            img.src = ev.target.result;
+          };
+          reader.readAsDataURL(file);
+        },
         async adminAddProduct(e) {
           e.preventDefault();
           const id = 'av-' + Date.now();
@@ -3182,7 +3203,7 @@
             availability: 'In Stock',
             lensTypesSupported: ['Single Vision', 'Progressive', 'Reading', 'Non-prescription'],
             description: document.getElementById('adm-p-desc').value.trim(),
-            image: IMAGES.p1, isSampleInventory: false, featured: true, popularity: 80,
+            image: window._admNewProductImg || IMAGES.p1, isSampleInventory: false, featured: true, popularity: 80,
             createdAt: new Date().toISOString().slice(0, 10), reviews: []
           };
           if (sbClient) {
@@ -3192,6 +3213,7 @@
             }]);
             if (error) { showToast('Supabase save failed: ' + error.message, 'error'); return; }
           }
+          window._admNewProductImg = null;
           state.products.unshift(prod);
           persist();
           showToast('New product saved to catalogue & Supabase.', 'success');
