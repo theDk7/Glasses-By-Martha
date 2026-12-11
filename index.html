@@ -894,24 +894,31 @@
         });
       }
       if (sbClient) {
+        const safeBackgroundSync = async () => {
+          const ae = document.activeElement;
+          if (ae && ['INPUT', 'TEXTAREA', 'SELECT'].includes(ae.tagName)) return;
+          const before = JSON.stringify({ o: state.orders, e: state.enquiries });
+          await syncWithSupabase();
+          const after = JSON.stringify({ o: state.orders, e: state.enquiries });
+          if (before !== after) {
+            const aeNow = document.activeElement;
+            if (!aeNow || !['INPUT', 'TEXTAREA', 'SELECT'].includes(aeNow.tagName)) {
+              renderApp();
+            }
+          }
+        };
         try {
           sbClient.channel('orders-live-updates')
-            .on('postgres_changes', { event: '*', schema: 'public', table: 'orders' }, async () => {
-              await syncWithSupabase();
-              renderApp();
-            })
-            .on('postgres_changes', { event: '*', schema: 'public', table: 'enquiries' }, async () => {
-              await syncWithSupabase();
-              renderApp();
-            })
+            .on('postgres_changes', { event: '*', schema: 'public', table: 'orders' }, safeBackgroundSync)
+            .on('postgres_changes', { event: '*', schema: 'public', table: 'enquiries' }, safeBackgroundSync)
             .subscribe();
         } catch (e) {}
-        setInterval(async () => {
-          if (state.route === 'account' || state.route === 'martha-portal' || state.route === 'admin') {
-            await syncWithSupabase();
-            renderApp();
+        setInterval(() => {
+          if ((state.route === 'account' && (state.accountTab === 'orders' || state.accountTab === 'messages')) ||
+              ((state.route === 'martha-portal' || state.route === 'admin') && (state.adminTab === 'orders' || state.adminTab === 'customers'))) {
+            safeBackgroundSync();
           }
-        }, 12000);
+        }, 15000);
       }
       syncWithSupabase();
       renderApp();
