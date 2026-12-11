@@ -8,9 +8,7 @@
   <meta property="og:title" content="Glasses by Martha — See The World. Define Your Style." />
   <meta property="og:description" content="Minimalist luxury eyewear with bespoke prescription lens customization, virtual try-on preview, and international optical craftsmanship." />
   <meta property="og:type" content="website" />
-  <link rel="icon" type="image/svg+xml" href="favicon.svg" />
-  <link rel="icon" type="image/png" sizes="192x192" href="favicon.png" />
-  <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2064%2064%22%3E%0A%20%20%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2214%22%20fill%3D%22%23141413%22/%3E%0A%20%20%3Crect%20x%3D%226%22%20y%3D%2221%22%20width%3D%2222%22%20height%3D%2220%22%20rx%3D%227%22%20fill%3D%22%232A2926%22%20stroke%3D%22%23FFFFFF%22%20stroke-width%3D%224.2%22/%3E%0A%20%20%3Crect%20x%3D%2236%22%20y%3D%2221%22%20width%3D%2222%22%20height%3D%2220%22%20rx%3D%227%22%20fill%3D%22%232A2926%22%20stroke%3D%22%23FFFFFF%22%20stroke-width%3D%224.2%22/%3E%0A%20%20%3Cpath%20d%3D%22M28%2029%20Q32%2024%2036%2029%22%20fill%3D%22none%22%20stroke%3D%22%23C8A46B%22%20stroke-width%3D%224.2%22%20stroke-linecap%3D%22round%22/%3E%0A%20%20%3Cpath%20d%3D%22M11%2026%20L16%2024%22%20fill%3D%22none%22%20stroke%3D%22%23C8A46B%22%20stroke-width%3D%222.6%22%20stroke-linecap%3D%22round%22/%3E%0A%20%20%3Cpath%20d%3D%22M41%2026%20L46%2024%22%20fill%3D%22none%22%20stroke%3D%22%23C8A46B%22%20stroke-width%3D%222.6%22%20stroke-linecap%3D%22round%22/%3E%0A%3C/svg%3E" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
@@ -99,23 +97,22 @@
         </nav>
 
         <!-- Action Icons -->
-        <div class="flex items-center gap-1 sm:gap-3">
-          <button id="header-search-btn" aria-label="Search Eyewear" class="p-2 text-obsidian hover:bg-ivory rounded-full transition-colors">
-            <i data-lucide="search" class="w-4 h-4 sm:w-5 sm:h-5"></i>
+        <div class="flex items-center gap-1.5 sm:gap-3">
+          <button id="header-search-btn" aria-label="Search Eyewear" class="min-w-[44px] min-h-[44px] p-2.5 sm:p-3 flex items-center justify-center text-obsidian hover:bg-ivory rounded-full transition-colors">
+            <i data-lucide="search" class="w-5 h-5 sm:w-6 sm:h-6"></i>
           </button>
-          <button id="header-account-btn" aria-label="Account" class="p-2 text-obsidian hover:bg-ivory rounded-full transition-colors relative">
-            <i data-lucide="user" class="w-4 h-4 sm:w-5 sm:h-5"></i>
-            <span id="account-dot" class="hidden absolute top-1.5 right-1.5 w-2 h-2 bg-champagne rounded-full"></span>
+          <button id="header-account-btn" aria-label="Account" class="min-w-[44px] min-h-[44px] p-2.5 sm:p-3 flex items-center justify-center text-obsidian hover:bg-ivory rounded-full transition-colors relative">
+            <i data-lucide="user" class="w-5 h-5 sm:w-6 sm:h-6"></i>
+            <span id="account-dot" class="hidden absolute top-2 right-2 w-2.5 h-2.5 bg-champagne rounded-full"></span>
           </button>
-          <button id="header-wishlist-btn" aria-label="Wishlist" class="p-2 text-obsidian hover:bg-ivory rounded-full transition-colors relative">
-            <i data-lucide="heart" class="w-4 h-4 sm:w-5 sm:h-5"></i>
-            <span id="wishlist-badge" class="hidden absolute -top-0.5 -right-0.5 bg-obsidian text-white text-[10px] w-4 h-4 rounded-full flex items-center justify-center font-medium">0</span>
+          <button id="header-wishlist-btn" aria-label="Wishlist" class="min-w-[44px] min-h-[44px] p-2.5 sm:p-3 flex items-center justify-center text-obsidian hover:bg-ivory rounded-full transition-colors relative">
+            <i data-lucide="heart" class="w-5 h-5 sm:w-6 sm:h-6"></i>
+            <span id="wishlist-badge" class="hidden absolute top-0.5 right-0.5 bg-obsidian text-white text-[11px] w-5 h-5 rounded-full flex items-center justify-center font-medium">0</span>
           </button>
-          <button id="header-cart-btn" aria-label="Shopping Cart" class="p-2 text-obsidian hover:bg-ivory rounded-full transition-colors relative">
-            <i data-lucide="shopping-bag" class="w-4 h-4 sm:w-5 sm:h-5"></i>
-            <span id="cart-badge" class="hidden absolute -top-0.5 -right-0.5 bg-obsidian text-white text-[10px] w-4 h-4 rounded-full flex items-center justify-center font-medium">0</span>
+          <button id="header-cart-btn" aria-label="Shopping Cart" class="min-w-[44px] min-h-[44px] p-2.5 sm:p-3 flex items-center justify-center text-obsidian hover:bg-ivory rounded-full transition-colors relative">
+            <i data-lucide="shopping-bag" class="w-5 h-5 sm:w-6 sm:h-6"></i>
+            <span id="cart-badge" class="hidden absolute top-0.5 right-0.5 bg-obsidian text-white text-[11px] w-5 h-5 rounded-full flex items-center justify-center font-medium">0</span>
           </button>
-
         </div>
       </div>
     </div>
@@ -134,11 +131,11 @@
 
     <!-- Search Bar Overlay -->
     <div id="search-bar-panel" class="hidden border-t border-sand bg-ivory/95 px-4 py-4">
-      <div class="max-w-3xl mx-auto flex items-center gap-3">
-        <i data-lucide="search" class="w-4 h-4 text-muted"></i>
-        <input id="global-search-input" type="text" placeholder="Search by frame name, shape, material, SKU, or category (e.g. Cat-Eye, Titanium, Aviator)..." class="w-full bg-transparent text-sm text-obsidian placeholder:text-muted focus:outline-none py-1.5" />
-        <button id="global-search-go" class="px-4 py-1.5 bg-obsidian text-white text-xs uppercase tracking-wider rounded-sm">Search</button>
-        <button id="global-search-close" aria-label="Close Search" class="p-1.5 text-slate hover:text-obsidian"><i data-lucide="x" class="w-4 h-4"></i></button>
+      <div class="max-w-3xl mx-auto flex items-center gap-2.5 sm:gap-3">
+        <i data-lucide="search" class="w-5 h-5 text-muted shrink-0"></i>
+        <input id="global-search-input" type="text" placeholder="Search by frame name, shape, material, SKU, or category..." class="w-full bg-transparent text-base sm:text-sm text-obsidian placeholder:text-muted focus:outline-none py-2.5" />
+        <button id="global-search-go" class="px-5 py-3 min-h-[44px] bg-obsidian text-white text-xs font-medium uppercase tracking-wider rounded-sm shrink-0">Search</button>
+        <button id="global-search-close" aria-label="Close Search" class="min-w-[44px] min-h-[44px] p-2.5 flex items-center justify-center text-slate hover:text-obsidian shrink-0"><i data-lucide="x" class="w-5 h-5"></i></button>
       </div>
     </div>
   </header>
@@ -190,7 +187,7 @@
       </div>
       <div class="pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-[11px] text-stone/60">
         <p id="footer-company-line"></p>
-        <p>Handcrafted Optical Frames &amp; Prescription Lenses.</p>
+        <p>Optical Frames &amp; Prescription Lenses.</p>
       </div>
     </div>
   </footer>
@@ -204,7 +201,7 @@
           <h2 class="font-editorial text-2xl font-medium">Your Shopping Bag</h2>
           <p id="cart-drawer-subtitle" class="text-xs text-muted mt-0.5">0 items</p>
         </div>
-        <button id="close-cart-drawer" aria-label="Close Cart" class="p-2 hover:bg-ivory rounded-full"><i data-lucide="x" class="w-5 h-5"></i></button>
+        <button id="close-cart-drawer" aria-label="Close Cart" class="min-w-[44px] min-h-[44px] p-2.5 flex items-center justify-center hover:bg-ivory rounded-full"><i data-lucide="x" class="w-5 h-5"></i></button>
       </div>
       <div id="cart-drawer-items" class="flex-1 overflow-y-auto px-6 py-5 space-y-5"></div>
       <div class="border-t border-sand bg-ivory px-6 py-5 space-y-4">
@@ -577,7 +574,10 @@
       ];
 
       const DEFAULT_SETTINGS = {
-        announcementText: 'HANDCRAFTED PRESCRIPTION EYEWEAR & SUNGLASSES · KAMPALA, UGANDA',
+        announcementText: '',
+        standardDeliveryFee: 12000,
+        expressDeliveryFee: 25000,
+        pickupDeliveryFee: 0,
         heroHeadline: 'SEE THE WORLD. DEFINE YOUR STYLE.',
         heroSubtext: 'Architectural prescription eyeglasses, digital blue-light frames, and polarized sunglasses curated in Kampala, Uganda.',
         promoEyebrow: 'GLASSES BY MARTHA · BESPOKE CLARITY',
@@ -863,6 +863,14 @@
         }
       });
       syncRouteFromHash();
+      if (sbClient && sbClient.auth) {
+        sbClient.auth.onAuthStateChange((event) => {
+          if (event === 'PASSWORD_RECOVERY') {
+            state.passwordRecoveryMode = true;
+            navigate('account');
+          }
+        });
+      }
       syncWithSupabase();
       renderApp();
         window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -999,7 +1007,7 @@
                 <i data-lucide="shopping-bag" class="w-6 h-6"></i>
               </div>
               <p class="font-editorial text-xl text-obsidian">Your bag is currently empty</p>
-              <p class="text-xs text-muted max-w-xs mx-auto">Explore our handcrafted optical frames and sunglasses to begin.</p>
+              <p class="text-xs text-muted max-w-xs mx-auto">Explore our optical frames and sunglasses to begin.</p>
               <button onclick="window.AV.goCatalog('All')" class="px-5 py-2.5 bg-obsidian text-white text-xs uppercase tracking-widest rounded-sm">Browse Collection</button>
             </div>`;
         } else {
@@ -1009,7 +1017,7 @@
               <div class="flex-1 min-w-0">
                 <div class="flex justify-between items-start gap-2">
                   <h4 class="text-sm font-medium text-obsidian truncate">${escapeHtml(item.name)}</h4>
-                  <button onclick="window.AV.removeCartItem('${escapeHtml(item.key)}')" class="text-muted hover:text-obsidian" title="Remove"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
+                  <button onclick="window.AV.removeCartItem('${escapeHtml(item.key)}')" class="p-2 -mr-2 text-muted hover:text-obsidian" title="Remove"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
                 </div>
                 <p class="text-[11px] text-muted mt-0.5">${escapeHtml(item.color)} · ${escapeHtml(item.size)}</p>
                 ${item.rxConfig ? `
@@ -1020,9 +1028,9 @@
                   </div>` : '<p class="text-[10px] text-muted mt-1">Frame Only / Non-Prescription</p>'}
                 <div class="flex items-center justify-between mt-3">
                   <div class="inline-flex items-center border border-stone rounded-sm">
-                    <button onclick="window.AV.updateCartQty('${escapeHtml(item.key)}', -1)" class="px-2 py-0.5 text-xs hover:bg-ivory">-</button>
-                    <span class="px-2.5 py-0.5 text-xs font-medium">${item.qty}</span>
-                    <button onclick="window.AV.updateCartQty('${escapeHtml(item.key)}', 1)" class="px-2 py-0.5 text-xs hover:bg-ivory">+</button>
+                    <button onclick="window.AV.updateCartQty('${escapeHtml(item.key)}', -1)" class="min-w-[38px] min-h-[38px] px-3 py-1.5 text-sm font-medium hover:bg-ivory">-</button>
+                    <span class="px-3 py-1.5 text-xs font-medium">${item.qty}</span>
+                    <button onclick="window.AV.updateCartQty('${escapeHtml(item.key)}', 1)" class="min-w-[38px] min-h-[38px] px-3 py-1.5 text-sm font-medium hover:bg-ivory">+</button>
                   </div>
                   <span class="text-xs font-semibold text-obsidian">${fmtMoney(item.unitPrice * item.qty)}</span>
                 </div>
@@ -1842,7 +1850,10 @@
             </div>`;
         }
         const totals = getCartTotals();
-        const shipCost = state.checkout.shippingMethod === 'express' ? 25000 : state.checkout.shippingMethod === 'pickup' ? 0 : 12000;
+        const stdFee = Number(state.settings.standardDeliveryFee ?? 12000);
+        const expFee = Number(state.settings.expressDeliveryFee ?? 25000);
+        const pickFee = Number(state.settings.pickupDeliveryFee ?? 0);
+        const shipCost = state.checkout.shippingMethod === 'express' ? expFee : state.checkout.shippingMethod === 'pickup' ? pickFee : stdFee;
         const grandTotal = totals.afterDiscount + shipCost;
         const user = getCurrentUser();
         const a = state.checkout.address;
@@ -1878,9 +1889,9 @@
                 <section class="bg-ivory p-6 border border-sand rounded-sm space-y-3">
                   <h2 class="font-editorial text-2xl">2. Delivery in Uganda</h2>
                   ${[
-                    { id: 'standard', label: 'Standard Uganda Delivery (1–3 business days)', price: 'UGX 12,000' },
-                    { id: 'express', label: 'Same-Day Kampala Express Rider', price: 'UGX 25,000' },
-                    { id: 'pickup', label: 'Kololo Showroom Pickup (Kampala)', price: 'Showroom Pickup' }
+                    { id: 'standard', label: 'Standard Uganda Delivery (1–3 business days)', price: fmtMoney(stdFee) },
+                    { id: 'express', label: 'Same-Day Kampala Express Rider', price: fmtMoney(expFee) },
+                    { id: 'pickup', label: 'Kololo Showroom Pickup (Kampala)', price: pickFee > 0 ? fmtMoney(pickFee) : 'Showroom Pickup' }
                   ].map(opt => `
                     <label class="flex items-center justify-between p-3.5 bg-white border rounded-sm cursor-pointer text-xs ${state.checkout.shippingMethod === opt.id ? 'border-obsidian' : 'border-sand'}">
                       <span class="flex items-center gap-2.5">
@@ -1895,7 +1906,7 @@
                 <section class="bg-ivory p-6 border border-sand rounded-sm space-y-4">
                   <div class="flex items-center justify-between">
                     <h2 class="font-editorial text-2xl">3. Means of Payment</h2>
-                    <span class="text-[10px] uppercase tracking-wider px-2 py-0.5 bg-white border border-stone rounded-sm">Uganda Payment Options</span>
+                    <span class="text-[10px] uppercase tracking-wider px-2 py-0.5 bg-white border border-stone rounded-sm">Payment</span>
                   </div>
                   <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
                     ${[
@@ -1945,25 +1956,61 @@
       // 12. CUSTOMER ACCOUNT VIEW
       // =========================================================================
       function renderAccount() {
+        if (state.passwordRecoveryMode) {
+          return `
+            <div class="max-w-md mx-auto px-4 py-14">
+              <div class="bg-ivory p-8 border border-sand rounded-sm space-y-5">
+                <h1 class="font-editorial text-3xl font-medium">Set New Password</h1>
+                <p class="text-xs text-slate">Enter a new strong password for your Glasses by Martha account.</p>
+                <form onsubmit="window.AV.handleUpdateRecoveredPassword(event)" class="space-y-3 text-xs">
+                  <input id="recover-pass" type="password" required minlength="8" placeholder="New Password (8+ chars, A-Z, a-z, 0-9)" class="w-full p-3 bg-white border border-stone rounded-sm" />
+                  <input id="recover-pass-confirm" type="password" required minlength="8" placeholder="Confirm New Password" class="w-full p-3 bg-white border border-stone rounded-sm" />
+                  <button type="submit" class="w-full py-3 bg-obsidian text-white uppercase tracking-widest font-medium rounded-sm">Save New Password</button>
+                </form>
+              </div>
+            </div>`;
+        }
         const user = getCurrentUser();
+        const regMethod = state.regMethod || 'phone';
         if (!user) {
           return `
             <div class="max-w-4xl mx-auto px-4 py-14 grid grid-cols-1 md:grid-cols-2 gap-8">
               <div class="bg-ivory p-8 border border-sand rounded-sm space-y-5">
-                <h1 class="font-editorial text-3xl font-medium">Sign In</h1>
-                <form onsubmit="window.AV.handleLogin(event)" class="space-y-3 text-xs">
-                  <input id="login-phone" type="tel" required placeholder="Phone Number (e.g. 0772 123 456)" class="w-full p-3 bg-white border border-stone rounded-sm" />
-                  <input id="login-pass" type="password" required placeholder="Password" class="w-full p-3 bg-white border border-stone rounded-sm" />
-                  <button type="submit" class="w-full py-3 bg-obsidian text-white uppercase tracking-widest font-medium rounded-sm">Sign In</button>
-                </form>
-
+                ${state.showResetPassword ? `
+                  <div class="flex items-center justify-between">
+                    <h1 class="font-editorial text-3xl font-medium">Reset Password</h1>
+                    <button type="button" onclick="window.AV.toggleResetPassword(false)" class="text-xs underline underline-offset-4 text-slate hover:text-obsidian">Back to Sign In</button>
+                  </div>
+                  <p class="text-xs text-slate leading-relaxed">Enter the email address on your account to receive a password reset link. Registered with a phone number only? Message our team on WhatsApp for quick help.</p>
+                  <form onsubmit="window.AV.handlePasswordReset(event)" class="space-y-3 text-xs">
+                    <input id="reset-identifier" type="text" required placeholder="Email Address or Phone Number" class="w-full p-3 bg-white border border-stone rounded-sm" />
+                    <button type="submit" class="w-full py-3 bg-obsidian text-white uppercase tracking-widest font-medium rounded-sm">Send Reset Link</button>
+                  </form>
+                ` : `
+                  <h1 class="font-editorial text-3xl font-medium">Sign In</h1>
+                  <form onsubmit="window.AV.handleLogin(event)" class="space-y-3 text-xs">
+                    <input id="login-identifier" type="text" required placeholder="Phone Number (0772 123 456) or Email" class="w-full p-3 bg-white border border-stone rounded-sm" />
+                    <input id="login-pass" type="password" required placeholder="Password" class="w-full p-3 bg-white border border-stone rounded-sm" />
+                    <div class="flex justify-end">
+                      <button type="button" onclick="window.AV.toggleResetPassword(true)" class="text-[11px] underline underline-offset-4 text-slate hover:text-obsidian">Forgot Password?</button>
+                    </div>
+                    <button type="submit" class="w-full py-3 bg-obsidian text-white uppercase tracking-widest font-medium rounded-sm">Sign In</button>
+                  </form>
+                `}
               </div>
 
               <div class="bg-white p-8 border border-sand rounded-sm space-y-5">
                 <h2 class="font-editorial text-3xl font-medium">Create Account</h2>
+                <div class="grid grid-cols-2 gap-2 p-1 bg-ivory border border-sand rounded-sm text-xs">
+                  <button type="button" onclick="window.AV.setRegMethod('phone')" class="py-2 rounded-sm font-medium transition-colors ${regMethod === 'phone' ? 'bg-obsidian text-white' : 'text-slate hover:text-obsidian'}">Phone Number</button>
+                  <button type="button" onclick="window.AV.setRegMethod('email')" class="py-2 rounded-sm font-medium transition-colors ${regMethod === 'email' ? 'bg-obsidian text-white' : 'text-slate hover:text-obsidian'}">Email Address</button>
+                </div>
                 <form onsubmit="window.AV.handleRegister(event)" class="space-y-3 text-xs">
                   <input id="reg-name" type="text" required placeholder="Full Name" class="w-full p-3 border border-stone rounded-sm" />
-                  <input id="reg-phone" type="tel" required placeholder="Phone Number (e.g. 0772 123 456)" class="w-full p-3 border border-stone rounded-sm" />
+                  ${regMethod === 'email'
+                    ? `<input id="reg-contact" type="email" required placeholder="Email Address (e.g. you@example.com)" class="w-full p-3 border border-stone rounded-sm" />`
+                    : `<input id="reg-contact" type="tel" required placeholder="Phone Number (e.g. 0772 123 456)" class="w-full p-3 border border-stone rounded-sm" />`
+                  }
                   <input id="reg-pass" type="password" required minlength="8" placeholder="Strong Password (8+ chars, A-Z, a-z, 0-9)" class="w-full p-3 border border-stone rounded-sm" />
                   <p class="text-[11px] text-muted">Use at least 8 characters with an uppercase letter, lowercase letter, and number.</p>
                   <button type="submit" class="w-full py-3 border border-obsidian text-obsidian uppercase tracking-widest font-medium hover:bg-obsidian hover:text-white transition-colors rounded-sm">Create Account</button>
@@ -2304,6 +2351,20 @@
                   <input id="set-promo" value="${escapeHtml(state.settings.promoTitle)}" class="w-full p-2.5 bg-white border border-stone rounded-sm" />
                   <label class="block font-semibold">Company Contact Email</label>
                   <input id="set-email" value="${escapeHtml(state.settings.companyEmail)}" class="w-full p-2.5 bg-white border border-stone rounded-sm" />
+                  <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2 border-t border-sand">
+                    <div>
+                      <label class="block font-semibold mb-1">Standard Delivery (UGX)</label>
+                      <input id="set-ship-std" type="number" min="0" step="500" value="${Number(state.settings.standardDeliveryFee ?? 12000)}" class="w-full p-2.5 bg-white border border-stone rounded-sm" />
+                    </div>
+                    <div>
+                      <label class="block font-semibold mb-1">Express Rider (UGX)</label>
+                      <input id="set-ship-exp" type="number" min="0" step="500" value="${Number(state.settings.expressDeliveryFee ?? 25000)}" class="w-full p-2.5 bg-white border border-stone rounded-sm" />
+                    </div>
+                    <div>
+                      <label class="block font-semibold mb-1">Showroom Pickup (UGX)</label>
+                      <input id="set-ship-pick" type="number" min="0" step="500" value="${Number(state.settings.pickupDeliveryFee ?? 0)}" class="w-full p-2.5 bg-white border border-stone rounded-sm" />
+                    </div>
+                  </div>
                   <button type="submit" class="px-6 py-2.5 bg-obsidian text-white uppercase tracking-wider rounded-sm">Save Website Settings</button>
                 </form>
 
@@ -2428,7 +2489,9 @@
       // 15. MAIN RENDERER & EVENT WIRING
       // =========================================================================
       function renderApp() {
-        document.getElementById('announcement-text').textContent = state.settings.announcementText;
+        const annTxt = (state.settings.announcementText === 'HANDCRAFTED PRESCRIPTION EYEWEAR & SUNGLASSES · KAMPALA, UGANDA') ? '' : (state.settings.announcementText || '');
+        document.getElementById('announcement-text').textContent = annTxt;
+        document.getElementById('announcement-bar').classList.toggle('hidden', !annTxt);
         document.getElementById('footer-company-line').textContent = `© ${new Date().getFullYear()} GLASSES BY MARTHA · ${state.settings.companyAddress}`;
         updateHeaderBadges();
 
@@ -2779,20 +2842,78 @@
         isStrongPassword(pw) {
           return typeof pw === 'string' && pw.length >= 8 && /[A-Z]/.test(pw) && /[a-z]/.test(pw) && /\d/.test(pw);
         },
+        setRegMethod(method) {
+          state.regMethod = method === 'email' ? 'email' : 'phone';
+          renderApp();
+        },
+        toggleResetPassword(show) {
+          state.showResetPassword = !!show;
+          renderApp();
+        },
+        async handlePasswordReset(e) {
+          e.preventDefault();
+          const raw = document.getElementById('reset-identifier').value.trim();
+          if (!raw.includes('@')) {
+            showToast('Password reset links require an email address. For phone-only accounts, please contact our team on WhatsApp.', 'error');
+            return;
+          }
+          const email = raw.toLowerCase();
+          if (sbClient) {
+            const { error } = await sbClient.auth.resetPasswordForEmail(email, {
+              redirectTo: window.location.origin + window.location.pathname + '#/account'
+            });
+            if (error) { showToast(error.message, 'error'); return; }
+            showToast('Password reset link sent! Check your email inbox.', 'success');
+            state.showResetPassword = false;
+            renderApp();
+            return;
+          }
+          showToast('Password reset requires a live Supabase connection.', 'error');
+        },
+        async handleUpdateRecoveredPassword(e) {
+          e.preventDefault();
+          const p1 = document.getElementById('recover-pass').value;
+          const p2 = document.getElementById('recover-pass-confirm').value;
+          if (p1 !== p2) { showToast('Passwords do not match.', 'error'); return; }
+          if (!this.isStrongPassword(p1)) {
+            showToast('Password must be 8+ chars with uppercase, lowercase, and a number.', 'error');
+            return;
+          }
+          if (sbClient) {
+            const { data, error } = await sbClient.auth.updateUser({ password: p1 });
+            if (error) { showToast(error.message, 'error'); return; }
+            state.passwordRecoveryMode = false;
+            if (data?.user?.id) state.currentUserId = data.user.id;
+            persist();
+            showToast('Password updated! You are now signed in.', 'success');
+            navigate('account');
+          }
+        },
         async handleLogin(e) {
           e.preventDefault();
-          const rawPhone = document.getElementById('login-phone').value;
+          const raw = document.getElementById('login-identifier').value.trim();
           const pass = document.getElementById('login-pass').value;
-          const { digits, display, aliasEmail } = this.normalizePhoneAuth(rawPhone);
-          if (digits.length < 7) { showToast('Please enter a valid phone number.', 'error'); return; }
+          const isEmail = raw.includes('@');
+          let authEmail = '';
+          let digits = '';
+          let display = raw;
+          if (isEmail) {
+            authEmail = raw.toLowerCase();
+          } else {
+            const norm = this.normalizePhoneAuth(raw);
+            digits = norm.digits;
+            display = norm.display;
+            authEmail = norm.aliasEmail;
+            if (digits.length < 7) { showToast('Please enter a valid phone number or email.', 'error'); return; }
+          }
           if (sbClient) {
             try {
-              const { data, error } = await sbClient.auth.signInWithPassword({ email: aliasEmail, password: pass });
-              if (error) { showToast('Invalid phone number or password.', 'error'); return; }
+              const { data, error } = await sbClient.auth.signInWithPassword({ email: authEmail, password: pass });
+              if (error) { showToast('Invalid phone/email or password.', 'error'); return; }
               const sbUser = data.user;
-              let localU = state.users.find(x => x.id === sbUser.id || (x.phone && x.phone.replace(/\D/g, '') === digits));
+              let localU = state.users.find(x => x.id === sbUser.id || x.email === authEmail || (!isEmail && x.phone && this.normalizePhoneAuth(x.phone).digits === digits));
               if (!localU) {
-                localU = { id: sbUser.id, name: sbUser.user_metadata?.full_name || display, email: aliasEmail, password: '', role: 'customer', phone: display, addresses: [], prescriptions: [] };
+                localU = { id: sbUser.id, name: sbUser.user_metadata?.full_name || display, email: authEmail, password: '', role: 'customer', phone: isEmail ? '' : display, addresses: [], prescriptions: [] };
                 state.users.push(localU);
               }
               state.currentUserId = localU.id;
@@ -2803,8 +2924,8 @@
               return;
             } catch (err) { showToast('Supabase sign-in failed.', 'error'); return; }
           }
-          const u = state.users.find(x => (x.phone || '').replace(/\D/g, '') === digits && x.password === pass);
-          if (!u) { showToast('Invalid phone number or password.', 'error'); return; }
+          const u = state.users.find(x => (isEmail ? x.email === authEmail : this.normalizePhoneAuth(x.phone).digits === digits) && x.password === pass);
+          if (!u) { showToast('Invalid phone/email or password.', 'error'); return; }
           state.currentUserId = u.id;
           persist();
           showToast(`Signed in as ${u.name}.`, 'success');
@@ -2821,10 +2942,22 @@
         async handleRegister(e) {
           e.preventDefault();
           const name = document.getElementById('reg-name').value.trim();
-          const rawPhone = document.getElementById('reg-phone').value;
+          const contact = document.getElementById('reg-contact').value.trim();
           const password = document.getElementById('reg-pass').value;
-          const { digits, display, aliasEmail } = this.normalizePhoneAuth(rawPhone);
-          if (digits.length < 7) { showToast('Please enter a valid phone number.', 'error'); return; }
+          const isEmail = state.regMethod === 'email' || contact.includes('@');
+          let authEmail = '';
+          let phoneDisplay = '';
+          let digits = '';
+          if (isEmail) {
+            if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(contact)) { showToast('Please enter a valid email address.', 'error'); return; }
+            authEmail = contact.toLowerCase();
+          } else {
+            const norm = this.normalizePhoneAuth(contact);
+            digits = norm.digits;
+            phoneDisplay = norm.display;
+            authEmail = norm.aliasEmail;
+            if (digits.length < 7) { showToast('Please enter a valid phone number.', 'error'); return; }
+          }
           if (!this.isStrongPassword(password)) {
             showToast('Password must be 8+ chars with uppercase, lowercase, and a number.', 'error');
             return;
@@ -2832,20 +2965,20 @@
           if (sbClient) {
             try {
               const { data, error } = await sbClient.auth.signUp({
-                email: aliasEmail,
+                email: authEmail,
                 password,
-                options: { data: { full_name: name, phone: display } }
+                options: { data: { full_name: name, phone: phoneDisplay } }
               });
               if (error) { showToast(error.message, 'error'); return; }
               const sbUser = data.user;
               if (sbUser?.id) {
-                await sbClient.from('profiles').upsert([{ id: sbUser.id, full_name: name, email: aliasEmail, phone: display, role: 'customer' }]);
+                await sbClient.from('profiles').upsert([{ id: sbUser.id, full_name: name, email: authEmail, phone: phoneDisplay, role: 'customer' }]);
               }
               const newUser = {
                 id: sbUser?.id || ('u-' + Date.now()),
-                name, email: aliasEmail, password: '', role: 'customer', phone: display, addresses: [], prescriptions: []
+                name, email: authEmail, password: '', role: 'customer', phone: phoneDisplay, addresses: [], prescriptions: []
               };
-              if (!state.users.some(u => (u.phone || '').replace(/\D/g, '') === digits)) {
+              if (!state.users.some(u => u.email === authEmail)) {
                 state.users.push(newUser);
               }
               state.currentUserId = newUser.id;
@@ -2855,8 +2988,11 @@
               return;
             } catch (err) { showToast('Supabase registration failed.', 'error'); return; }
           }
-          if (state.users.some(u => (u.phone || '').replace(/\D/g, '') === digits)) { showToast('Phone number already registered.', 'error'); return; }
-          const newUser = { id: 'u-' + Date.now(), name, email: aliasEmail, password, role: 'customer', phone: display, addresses: [], prescriptions: [] };
+          if (state.users.some(u => u.email === authEmail || (!isEmail && this.normalizePhoneAuth(u.phone).digits === digits))) {
+            showToast(isEmail ? 'Email already registered.' : 'Phone number already registered.', 'error');
+            return;
+          }
+          const newUser = { id: 'u-' + Date.now(), name, email: authEmail, password, role: 'customer', phone: phoneDisplay, addresses: [], prescriptions: [] };
           state.users.push(newUser);
           state.currentUserId = newUser.id;
           persist();
@@ -3256,8 +3392,12 @@
           state.settings.heroHeadline = document.getElementById('set-hero').value.trim();
           state.settings.promoTitle = document.getElementById('set-promo').value.trim();
           state.settings.companyEmail = document.getElementById('set-email').value.trim();
+          state.settings.standardDeliveryFee = Math.max(0, Number(document.getElementById('set-ship-std').value || 0));
+          state.settings.expressDeliveryFee = Math.max(0, Number(document.getElementById('set-ship-exp').value || 0));
+          state.settings.pickupDeliveryFee = Math.max(0, Number(document.getElementById('set-ship-pick').value || 0));
           persist();
-          showToast('Website banners & settings saved.', 'success');
+          showToast('Website banners & delivery fees saved.', 'success');
+          renderApp();
           function syncRouteFromHash() {
         const h = window.location.hash.replace(/^#\/?/, '');
         if (!h) return;
