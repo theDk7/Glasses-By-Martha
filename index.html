@@ -871,6 +871,22 @@
           }
         });
       }
+      if (sbClient) {
+        try {
+          sbClient.channel('orders-live-updates')
+            .on('postgres_changes', { event: '*', schema: 'public', table: 'orders' }, async () => {
+              await syncWithSupabase();
+              renderApp();
+            })
+            .subscribe();
+        } catch (e) {}
+        setInterval(async () => {
+          if (state.route === 'account' || state.route === 'martha-portal' || state.route === 'admin') {
+            await syncWithSupabase();
+            renderApp();
+          }
+        }, 12000);
+      }
       syncWithSupabase();
       renderApp();
         window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -1557,6 +1573,16 @@
                       <span>${isWished ? 'Saved' : 'Wishlist'}</span>
                     </button>
                   </div>
+                  <div class="grid grid-cols-2 gap-2.5 pt-1">
+                    <a href="https://wa.me/${encodeURIComponent(String(state.settings.companyPhone || '+256700123456').replace(/\D/g, ''))}?text=${encodeURIComponent('Hello Glasses by Martha! I would like to ask about ' + p.name + ' (' + p.sku + ').')}" target="_blank" rel="noopener" class="py-2.5 px-3 bg-emerald-700 text-white text-xs font-medium rounded-sm hover:bg-emerald-800 transition-colors flex items-center justify-center gap-1.5">
+                      <i data-lucide="message-circle" class="w-4 h-4"></i>
+                      <span>Ask on WhatsApp</span>
+                    </a>
+                    <a href="sms:${escapeHtml(String(state.settings.companyPhone || '+256700123456').replace(/[^+\d]/g, ''))}?body=${encodeURIComponent('Hi Glasses by Martha, I have a question about ' + p.name + ' (' + p.sku + ').')}" class="py-2.5 px-3 border border-obsidian text-obsidian text-xs font-medium rounded-sm hover:bg-ivory transition-colors flex items-center justify-center gap-1.5">
+                      <i data-lucide="message-square" class="w-4 h-4"></i>
+                      <span>Send Text (SMS)</span>
+                    </a>
+                  </div>
                 </div>
 
                 <!-- Specifications Table -->
@@ -2102,7 +2128,8 @@
                     <div class="grid grid-cols-4 gap-2 pt-2 text-[10px] uppercase tracking-wider text-center">
                       ${['Confirmed', 'In Optical Lab', 'Shipped', 'Delivered'].map((st, idx) => {
                         const stages = ['Pending', 'Confirmed', 'In Optical Lab', 'Shipped', 'Delivered'];
-                        const active = stages.indexOf(o.status) >= idx + 1 || o.status === st;
+                        const normalizedStatus = o.status === 'Out for Delivery' ? 'Shipped' : o.status;
+                        const active = stages.indexOf(normalizedStatus) >= idx + 1 || normalizedStatus === st;
                         return `<div class="py-1.5 rounded-sm ${active ? 'bg-obsidian text-white' : 'bg-white text-muted border border-sand'}">${st}</div>`;
                       }).join('')}
                     </div>
@@ -2222,11 +2249,24 @@
                     const phoneLink = String(o.customerEmail || '').replace(/[^+\d]/g, '');
                     return `
                     <div class="p-5 bg-ivory border border-sand rounded-sm flex flex-col lg:flex-row lg:items-center justify-between gap-4 text-xs">
-                      <div class="space-y-1">
+                      <div class="space-y-2.5">
                         <p class="font-semibold text-sm">${escapeHtml(o.id)} — ${escapeHtml(o.customerName)} (${escapeHtml(o.customerEmail)})</p>
-                        <p class="text-slate">${(o.items || []).map(i => `${i.name} ×${i.qty}`).join(', ')} · Payment: <strong>${escapeHtml(o.paymentMethod)}</strong> (${escapeHtml(o.paymentStatus)})</p>
+                        <div class="flex flex-wrap gap-2.5">
+                          ${(o.items || []).map(i => {
+                            const prodMatch = state.products.find(p => p.id === i.productId);
+                            const imgSrc = i.image || prodMatch?.image || IMAGES.p1;
+                            return `
+                              <div class="flex items-center gap-2.5 bg-white border border-sand rounded-sm p-1.5 pr-3">
+                                <img src="${imgSrc}" alt="${escapeHtml(i.name)}" class="w-11 h-9 object-cover rounded-sm shrink-0 bg-ivory" />
+                                <div>
+                                  <p class="font-medium text-obsidian">${escapeHtml(i.name)} ×${i.qty}</p>
+                                  <p class="text-[10px] text-muted">${escapeHtml(i.color || '')}${i.size ? ' · ' + escapeHtml(i.size) : ''}</p>
+                                </div>
+                              </div>`;
+                          }).join('')}
+                        </div>
+                        <p class="text-slate">Payment: <strong>${escapeHtml(o.paymentMethod)}</strong> (${escapeHtml(o.paymentStatus)}) · Delivery: ${escapeHtml(o.shippingAddress)}</p>
                         <p class="text-[10px] text-amber-800">Check each item amount &amp; payment receipt before delivering (totals submitted from browser).</p>
-                        <p class="text-muted">Delivery: ${escapeHtml(o.shippingAddress)}</p>
                       </div>
                       <div class="flex flex-wrap items-center gap-2.5">
                         ${phoneLink ? `<a href="tel:${phoneLink}" class="px-3 py-2 bg-emerald-800 text-white rounded-sm inline-flex items-center gap-1.5 hover:bg-emerald-900"><i data-lucide="phone" class="w-3.5 h-3.5"></i> Call</a>` : ''}
@@ -2349,8 +2389,16 @@
                   <input id="set-hero" value="${escapeHtml(state.settings.heroHeadline)}" class="w-full p-2.5 bg-white border border-stone rounded-sm" />
                   <label class="block font-semibold">Promo Banner Title</label>
                   <input id="set-promo" value="${escapeHtml(state.settings.promoTitle)}" class="w-full p-2.5 bg-white border border-stone rounded-sm" />
-                  <label class="block font-semibold">Company Contact Email</label>
-                  <input id="set-email" value="${escapeHtml(state.settings.companyEmail)}" class="w-full p-2.5 bg-white border border-stone rounded-sm" />
+                  <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                      <label class="block font-semibold mb-1">Company Contact Email</label>
+                      <input id="set-email" value="${escapeHtml(state.settings.companyEmail)}" class="w-full p-2.5 bg-white border border-stone rounded-sm" />
+                    </div>
+                    <div>
+                      <label class="block font-semibold mb-1">Phone / WhatsApp Number</label>
+                      <input id="set-phone" value="${escapeHtml(state.settings.companyPhone)}" class="w-full p-2.5 bg-white border border-stone rounded-sm" />
+                    </div>
+                  </div>
                   <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2 border-t border-sand">
                     <div>
                       <label class="block font-semibold mb-1">Standard Delivery (UGX)</label>
@@ -2415,8 +2463,18 @@
               <p class="text-sm text-slate leading-relaxed">Questions about frame sizing, prescription verification, or an existing order? Our licensed opticians respond within one business day.</p>
               <div class="bg-ivory p-6 border border-sand rounded-sm text-xs space-y-2">
                 <p><strong>Email:</strong> ${escapeHtml(s.companyEmail)}</p>
-                <p><strong>Phone:</strong> ${escapeHtml(s.companyPhone)}</p>
+                <p><strong>Phone / WhatsApp:</strong> ${escapeHtml(s.companyPhone)}</p>
                 <p><strong>Flagship:</strong> ${escapeHtml(s.companyAddress)}</p>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+                <a href="https://wa.me/${encodeURIComponent(String(s.companyPhone || '+256700123456').replace(/\D/g, ''))}?text=${encodeURIComponent('Hello Glasses by Martha! I have an enquiry about your eyewear.')}" target="_blank" rel="noopener" class="py-3 px-4 bg-emerald-700 text-white font-medium rounded-sm hover:bg-emerald-800 transition-colors flex items-center justify-center gap-2">
+                  <i data-lucide="message-circle" class="w-4 h-4"></i>
+                  <span>Chat on WhatsApp</span>
+                </a>
+                <a href="sms:${escapeHtml(String(s.companyPhone || '+256700123456').replace(/[^+\d]/g, ''))}?body=${encodeURIComponent('Hi Glasses by Martha, I have an enquiry about your eyewear.')}" class="py-3 px-4 border border-obsidian text-obsidian font-medium rounded-sm hover:bg-ivory transition-colors flex items-center justify-center gap-2">
+                  <i data-lucide="message-square" class="w-4 h-4"></i>
+                  <span>Send Text (SMS)</span>
+                </a>
               </div>
             </div>
             <form onsubmit="window.AV.submitEnquiry(event)" class="bg-ivory p-8 border border-sand rounded-sm space-y-4 text-xs">
@@ -3384,7 +3442,12 @@
             if (error) { showToast('Status update failed: ' + error.message, 'error'); return; }
           }
           const o = state.orders.find(x => x.id === oid);
-          if (o) { o.status = status; persist(); showToast(`Order ${oid} marked ${status}.`, 'success'); }
+          if (o) {
+            o.status = status;
+            persist();
+            showToast(`Order ${oid} marked ${status}.`, 'success');
+            renderApp();
+          }
         },
         adminSaveSettings(e) {
           e.preventDefault();
@@ -3392,6 +3455,7 @@
           state.settings.heroHeadline = document.getElementById('set-hero').value.trim();
           state.settings.promoTitle = document.getElementById('set-promo').value.trim();
           state.settings.companyEmail = document.getElementById('set-email').value.trim();
+          state.settings.companyPhone = document.getElementById('set-phone').value.trim();
           state.settings.standardDeliveryFee = Math.max(0, Number(document.getElementById('set-ship-std').value || 0));
           state.settings.expressDeliveryFee = Math.max(0, Number(document.getElementById('set-ship-exp').value || 0));
           state.settings.pickupDeliveryFee = Math.max(0, Number(document.getElementById('set-ship-pick').value || 0));
