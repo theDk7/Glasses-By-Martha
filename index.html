@@ -153,6 +153,20 @@
           <div class="mt-4 inline-flex items-center gap-2 px-2.5 py-1 bg-white/5 border border-white/10 rounded text-[10px] uppercase tracking-wider text-champagne">
             <span>Kampala Optical Boutique · Uganda</span>
           </div>
+          <div class="mt-5 flex flex-wrap items-center gap-2.5">
+            <a id="footer-whatsapp-link" href="https://wa.me/256700123456" target="_blank" rel="noopener" class="inline-flex items-center gap-1.5 px-3 py-2 bg-emerald-700 hover:bg-emerald-600 text-white text-xs font-medium rounded-sm transition-colors">
+              <i data-lucide="message-circle" class="w-4 h-4"></i>
+              <span>WhatsApp</span>
+            </a>
+            <a id="footer-instagram-link" href="https://instagram.com/" target="_blank" rel="noopener" class="inline-flex items-center gap-1.5 px-3 py-2 bg-white/10 hover:bg-white/20 text-white text-xs font-medium rounded-sm transition-colors border border-white/15">
+              <i data-lucide="instagram" class="w-4 h-4"></i>
+              <span>Instagram</span>
+            </a>
+            <a id="footer-tiktok-link" href="https://tiktok.com/" target="_blank" rel="noopener" class="inline-flex items-center gap-1.5 px-3 py-2 bg-white/10 hover:bg-white/20 text-white text-xs font-medium rounded-sm transition-colors border border-white/15">
+              <svg viewBox="0 0 24 24" class="w-4 h-4 fill-current" aria-hidden="true"><path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-5.2 1.74 2.89 2.89 0 0 1 2.31-4.64 2.93 2.93 0 0 1 .88.13V9.4a6.84 6.84 0 0 0-1-.05A6.33 6.33 0 0 0 5 20.1a6.34 6.34 0 0 0 10.86-4.43v-7a8.16 8.16 0 0 0 4.77 1.52v-3.4a4.85 4.85 0 0 1-1-.1z"/></svg>
+              <span>TikTok</span>
+            </a>
+          </div>
         </div>
         <div>
           <h4 class="text-xs uppercase tracking-[0.16em] text-champagne font-semibold mb-4">Eyewear &amp; Services</h4>
@@ -250,7 +264,13 @@
             state.products = prods.map(p => ({ ...p, ...(p.specs || {}), isSampleInventory: p.is_sample ?? true, originalPrice: p.original_price ?? null }));
           }
           const { data: ords } = await sbClient.from('orders').select('*').order('created_at', { ascending: false });
-          if (ords) state.orders = ords.map(o => ({ ...o, userId: o.user_id, customerName: o.customer_name, customerEmail: o.customer_phone, createdAt: o.created_at, paymentStatus: o.payment_status, paymentMethod: o.payment_method, shippingMethod: o.shipping_method, subtotal: o.total, shippingCost: 0, discountAmount: 0, shippingAddress: `Uganda (${o.customer_phone})` }));
+          if (ords) state.orders = ords.map(o => {
+            const rawShip = String(o.shipping_method || '');
+            const noteIdx = rawShip.indexOf(' | Note: ');
+            const shipMethod = noteIdx >= 0 ? rawShip.slice(0, noteIdx) : rawShip;
+            const parsedNote = noteIdx >= 0 ? rawShip.slice(noteIdx + 9) : '';
+            return { ...o, userId: o.user_id, customerName: o.customer_name, customerEmail: o.customer_phone, createdAt: o.created_at, paymentStatus: o.payment_status, paymentMethod: o.payment_method, shippingMethod: shipMethod, note: parsedNote, subtotal: o.total, shippingCost: 0, discountAmount: 0, shippingAddress: `Uganda (${o.customer_phone})` };
+          });
           const { data: enqs } = await sbClient.from('enquiries').select('*').order('created_at', { ascending: false });
           if (enqs) state.enquiries = enqs;
           const { data: profs } = await sbClient.from('profiles').select('*').order('created_at', { ascending: false });
@@ -585,6 +605,8 @@
         promoBody: 'Pair any frame with custom single-vision, progressive, or blue-light lenses crafted to your exact prescription.',
         companyEmail: 'hello@glassesbymartha.ug',
         companyPhone: '+256 700 123 456',
+        instagramUrl: 'https://instagram.com/',
+        tiktokUrl: 'https://tiktok.com/',
         companyAddress: 'Acacia Avenue, Kololo, Kampala, Uganda',
         shippingPolicy: 'Standard delivery across Uganda (1–3 business days) is UGX 12,000. Same-day Kampala express courier is UGX 25,000, or collect in person at our Kololo showroom.',
         returnPolicy: 'Every Glasses by Martha frame includes a 14-day wear test and hassle-free exchanges in Kampala, plus a 1-year scratch-resistant lens warranty.'
@@ -878,6 +900,10 @@
               await syncWithSupabase();
               renderApp();
             })
+            .on('postgres_changes', { event: '*', schema: 'public', table: 'enquiries' }, async () => {
+              await syncWithSupabase();
+              renderApp();
+            })
             .subscribe();
         } catch (e) {}
         setInterval(async () => {
@@ -1129,12 +1155,8 @@
             <div class="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 items-center">
               <div class="lg:col-span-5 px-6 sm:px-10 lg:px-12 py-14 lg:py-24 space-y-6 z-10">
                 <p class="text-[11px] uppercase tracking-[0.26em] text-champagne font-semibold">Autumn / Winter Optical Edit</p>
-                <h1 class="font-editorial text-4xl sm:text-5xl lg:text-6xl font-medium tracking-tight text-obsidian leading-[1.06]">
-                  ${escapeHtml(s.heroHeadline)}
-                </h1>
-                <p class="text-sm sm:text-base text-slate leading-relaxed max-w-md">
-                  ${escapeHtml(s.heroSubtext)}
-                </p>
+                ${s.heroHeadline && s.heroHeadline.trim() ? `<h1 class="font-editorial text-4xl sm:text-5xl lg:text-6xl font-medium tracking-tight text-obsidian leading-[1.06]">${escapeHtml(s.heroHeadline)}</h1>` : ''}
+                ${s.heroSubtext && s.heroSubtext.trim() ? `<p class="text-sm sm:text-base text-slate leading-relaxed max-w-md">${escapeHtml(s.heroSubtext)}</p>` : ''}
                 <div class="flex flex-wrap gap-3 pt-2">
                   <button onclick="window.AV.goNavFilter('eyeglasses')" class="px-7 py-3.5 bg-obsidian text-white text-xs uppercase tracking-[0.16em] font-medium hover:bg-slate transition-colors rounded-sm">Shop Eyeglasses</button>
                   <button onclick="window.AV.goNavFilter('sunglasses')" class="px-7 py-3.5 border border-obsidian text-obsidian text-xs uppercase tracking-[0.16em] font-medium hover:bg-obsidian hover:text-white transition-colors rounded-sm">Shop Sunglasses</button>
@@ -1212,18 +1234,19 @@
           </section>
 
           <!-- Premium Eyewear Promotional Banner -->
+          ${(s.promoEyebrow?.trim() || s.promoTitle?.trim() || s.promoBody?.trim()) ? `
           <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
             <div class="bg-obsidian text-ivory px-8 py-12 sm:px-14 sm:py-16 rounded-sm flex flex-col lg:flex-row items-center justify-between gap-8">
               <div class="space-y-3 max-w-xl">
-                <p class="text-[11px] uppercase tracking-[0.25em] text-champagne font-semibold">${escapeHtml(s.promoEyebrow)}</p>
-                <h2 class="font-editorial text-3xl sm:text-5xl font-medium">${escapeHtml(s.promoTitle)}</h2>
-                <p class="text-sm text-stone/80 leading-relaxed">${escapeHtml(s.promoBody)}</p>
+                ${s.promoEyebrow && s.promoEyebrow.trim() ? `<p class="text-[11px] uppercase tracking-[0.25em] text-champagne font-semibold">${escapeHtml(s.promoEyebrow)}</p>` : ''}
+                ${s.promoTitle && s.promoTitle.trim() ? `<h2 class="font-editorial text-3xl sm:text-5xl font-medium">${escapeHtml(s.promoTitle)}</h2>` : ''}
+                ${s.promoBody && s.promoBody.trim() ? `<p class="text-sm text-stone/80 leading-relaxed">${escapeHtml(s.promoBody)}</p>` : ''}
               </div>
               <div class="flex flex-wrap gap-3 shrink-0">
                 <button onclick="window.AV.goCatalog('Prescription Glasses')" class="px-7 py-3.5 bg-white text-obsidian text-xs uppercase tracking-[0.16em] font-semibold hover:bg-sand transition-colors rounded-sm">Customize Prescription</button>
               </div>
             </div>
-          </section>
+          </section>` : ''}
 
           <!-- Lifestyle Photography & Brand Story -->
           <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
@@ -1883,9 +1906,9 @@
         const grandTotal = totals.afterDiscount + shipCost;
         const user = getCurrentUser();
         const a = state.checkout.address;
-        if (!a.name && user) {
-          a.name = user.name;
-          a.phone = user.phone || '';
+        if (user) {
+          if (!a.name) a.name = user.name || '';
+          if (!a.phone) a.phone = user.phone || user.addresses?.[0]?.phone || '';
         }
         if (!['momo', 'cod'].includes(state.checkout.paymentMethod)) {
           state.checkout.paymentMethod = 'momo';
@@ -1908,6 +1931,10 @@
                     <div>
                       <label class="block font-semibold mb-1.5">Phone Number *</label>
                       <input id="chk-phone" type="tel" value="${escapeHtml(a.phone)}" placeholder="e.g. +256 772 123 456" class="w-full p-3 bg-white border border-stone rounded-sm" />
+                    </div>
+                    <div class="sm:col-span-2">
+                      <label class="block font-semibold mb-1.5">Order Note (Optional)</label>
+                      <textarea id="chk-note" rows="2" placeholder="Delivery landmark, gate color, preferred time, or special request..." class="w-full p-3 bg-white border border-stone rounded-sm">${escapeHtml(state.checkout.note || '')}</textarea>
                     </div>
                   </div>
                 </section>
@@ -2045,7 +2072,12 @@
             </div>`;
         }
 
-        const myOrders = state.orders.filter(o => o.userId === user.id || o.customerEmail === user.email);
+        const myOrders = state.orders.filter(o => o.userId === user.id || o.customerEmail === user.email || (user.phone && o.customerEmail === user.phone));
+        const userDigits = user.phone ? window.AV.normalizePhoneAuth(user.phone).digits : '';
+        const myEnquiries = state.enquiries.filter(e =>
+          (user.email && e.email && e.email.toLowerCase() === user.email.toLowerCase()) ||
+          (userDigits && e.phone && window.AV.normalizePhoneAuth(e.phone).digits === userDigits)
+        );
         const wishedProducts = state.products.filter(p => state.wishlist.includes(p.id));
 
         return `
@@ -2066,6 +2098,7 @@
                 { id: 'profile', label: 'Profile & Addresses' },
                 { id: 'rx', label: `Saved Prescriptions (${user.prescriptions?.length || 0})` },
                 { id: 'orders', label: `Orders & Tracking (${myOrders.length})` },
+                { id: 'messages', label: `Messages (${myEnquiries.length})` },
                 { id: 'wishlist', label: `Wishlist (${wishedProducts.length})` }
               ].map(t => `
                 <button onclick="window.AV.setAccountTab('${t.id}')" class="px-4 py-2 text-xs uppercase tracking-wider rounded-sm border ${state.accountTab === t.id ? 'bg-obsidian text-white border-obsidian' : 'bg-ivory border-sand text-slate'}">${t.label}</button>
@@ -2135,6 +2168,44 @@
                     </div>
                   </div>
                 `).join('') || '<p class="text-xs text-muted">No orders placed yet.</p>'}
+              </div>
+            ` : state.accountTab === 'messages' ? `
+              <div class="space-y-6">
+                <form onsubmit="window.AV.customerNewMessage(event)" class="bg-ivory p-6 border border-sand rounded-sm space-y-3 text-xs">
+                  <h3 class="font-editorial text-2xl">Message Martha / Support</h3>
+                  <p class="text-slate">Send a direct message to our Kampala team and see replies right here.</p>
+                  <input id="cust-msg-subject" required placeholder="Subject (e.g. Order update, Frame question, Prescription)" class="w-full p-2.5 bg-white border border-stone rounded-sm" />
+                  <textarea id="cust-msg-body" rows="3" required placeholder="Write your message..." class="w-full p-2.5 bg-white border border-stone rounded-sm"></textarea>
+                  <button type="submit" class="px-6 py-2.5 bg-obsidian text-white uppercase tracking-wider rounded-sm">Send Message</button>
+                </form>
+
+                <div class="space-y-4">
+                  ${myEnquiries.length === 0 ? '<p class="text-xs text-muted bg-ivory p-6 border border-sand rounded-sm">No messages yet. Start a conversation above.</p>' : myEnquiries.map(eq => `
+                    <div class="p-5 bg-ivory border border-sand rounded-sm space-y-3 text-xs">
+                      <div class="flex flex-wrap justify-between items-center gap-2">
+                        <div>
+                          <p class="font-semibold text-sm">${escapeHtml(eq.subject)}</p>
+                          <p class="text-[11px] text-muted">${escapeHtml(eq.date || '')}</p>
+                        </div>
+                        <span class="px-2.5 py-1 bg-white border border-sand rounded text-[11px] font-medium">${escapeHtml(eq.status || 'Open')}</span>
+                      </div>
+                      <div class="space-y-2 max-h-60 overflow-y-auto bg-white p-3 border border-sand rounded-sm">
+                        ${(eq.messages || [{ sender: 'customer', text: eq.message, time: eq.date }]).map(m => `
+                          <div class="flex ${m.sender === 'customer' ? 'justify-end' : 'justify-start'}">
+                            <div class="max-w-[82%] px-3 py-2 rounded-sm ${m.sender === 'customer' ? 'bg-obsidian text-white' : 'bg-ivory border border-sand text-obsidian'}">
+                              <p>${escapeHtml(m.text)}</p>
+                              <span class="block text-[9px] opacity-70 mt-1">${m.sender === 'admin' ? 'Martha / Staff' : 'You'} · ${escapeHtml(m.time || '')}</span>
+                            </div>
+                          </div>
+                        `).join('')}
+                      </div>
+                      <form onsubmit="window.AV.customerReplyEnquiry(event, '${eq.id}')" class="flex gap-2">
+                        <input id="cust-reply-${eq.id}" required placeholder="Write a reply..." class="flex-1 p-2.5 bg-white border border-stone rounded-sm" />
+                        <button type="submit" class="px-5 py-2.5 bg-obsidian text-white uppercase tracking-wider rounded-sm">Reply</button>
+                      </form>
+                    </div>
+                  `).join('')}
+                </div>
               </div>
             ` : `
               <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
@@ -2257,7 +2328,9 @@
                             const imgSrc = i.image || prodMatch?.image || IMAGES.p1;
                             return `
                               <div class="flex items-center gap-2.5 bg-white border border-sand rounded-sm p-1.5 pr-3">
-                                <img src="${imgSrc}" alt="${escapeHtml(i.name)}" class="w-11 h-9 object-cover rounded-sm shrink-0 bg-ivory" />
+                                <button type="button" onclick="window.AV.openImagePreview('${imgSrc}', '${escapeHtml(i.name)}')" title="Click to enlarge" class="shrink-0 rounded-sm overflow-hidden border border-sand hover:ring-2 hover:ring-obsidian transition-all cursor-zoom-in">
+                                  <img src="${imgSrc}" alt="${escapeHtml(i.name)}" class="w-12 h-10 object-cover bg-ivory" />
+                                </button>
                                 <div>
                                   <p class="font-medium text-obsidian">${escapeHtml(i.name)} ×${i.qty}</p>
                                   <p class="text-[10px] text-muted">${escapeHtml(i.color || '')}${i.size ? ' · ' + escapeHtml(i.size) : ''}</p>
@@ -2266,6 +2339,7 @@
                           }).join('')}
                         </div>
                         <p class="text-slate">Payment: <strong>${escapeHtml(o.paymentMethod)}</strong> (${escapeHtml(o.paymentStatus)}) · Delivery: ${escapeHtml(o.shippingAddress)}</p>
+                        ${o.note ? `<p class="text-obsidian bg-white px-2.5 py-1.5 border border-sand rounded-sm"><strong>Customer Note:</strong> ${escapeHtml(o.note)}</p>` : ''}
                         <p class="text-[10px] text-amber-800">Check each item amount &amp; payment receipt before delivering (totals submitted from browser).</p>
                       </div>
                       <div class="flex flex-wrap items-center gap-2.5">
@@ -2383,12 +2457,19 @@
               <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
                 <form onsubmit="window.AV.adminSaveSettings(event)" class="bg-ivory p-6 border border-sand rounded-sm space-y-3 text-xs">
                   <h3 class="font-editorial text-2xl">Storefront Banners &amp; Policies</h3>
+                  <p class="text-[11px] text-muted">Anything you type below appears on the storefront; leave any banner or headline blank to hide it.</p>
                   <label class="block font-semibold">Announcement Bar</label>
-                  <input id="set-ann" value="${escapeHtml(state.settings.announcementText)}" class="w-full p-2.5 bg-white border border-stone rounded-sm" />
+                  <input id="set-ann" value="${escapeHtml(state.settings.announcementText)}" placeholder="Leave blank to hide announcement bar" class="w-full p-2.5 bg-white border border-stone rounded-sm" />
                   <label class="block font-semibold">Hero Headline</label>
-                  <input id="set-hero" value="${escapeHtml(state.settings.heroHeadline)}" class="w-full p-2.5 bg-white border border-stone rounded-sm" />
+                  <input id="set-hero" value="${escapeHtml(state.settings.heroHeadline)}" placeholder="Leave blank to hide hero headline" class="w-full p-2.5 bg-white border border-stone rounded-sm" />
+                  <label class="block font-semibold">Hero Subtext</label>
+                  <textarea id="set-hero-sub" rows="2" placeholder="Leave blank to hide hero subtext" class="w-full p-2.5 bg-white border border-stone rounded-sm">${escapeHtml(state.settings.heroSubtext)}</textarea>
+                  <label class="block font-semibold">Promo Banner Eyebrow</label>
+                  <input id="set-promo-eye" value="${escapeHtml(state.settings.promoEyebrow)}" placeholder="Leave blank to hide eyebrow" class="w-full p-2.5 bg-white border border-stone rounded-sm" />
                   <label class="block font-semibold">Promo Banner Title</label>
-                  <input id="set-promo" value="${escapeHtml(state.settings.promoTitle)}" class="w-full p-2.5 bg-white border border-stone rounded-sm" />
+                  <input id="set-promo" value="${escapeHtml(state.settings.promoTitle)}" placeholder="Leave blank to hide promo title" class="w-full p-2.5 bg-white border border-stone rounded-sm" />
+                  <label class="block font-semibold">Promo Banner Description</label>
+                  <textarea id="set-promo-body" rows="2" placeholder="Leave blank to hide promo description" class="w-full p-2.5 bg-white border border-stone rounded-sm">${escapeHtml(state.settings.promoBody)}</textarea>
                   <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div>
                       <label class="block font-semibold mb-1">Company Contact Email</label>
@@ -2397,6 +2478,14 @@
                     <div>
                       <label class="block font-semibold mb-1">Phone / WhatsApp Number</label>
                       <input id="set-phone" value="${escapeHtml(state.settings.companyPhone)}" class="w-full p-2.5 bg-white border border-stone rounded-sm" />
+                    </div>
+                    <div>
+                      <label class="block font-semibold mb-1">Instagram Link</label>
+                      <input id="set-ig" type="url" value="${escapeHtml(state.settings.instagramUrl || 'https://instagram.com/')}" placeholder="https://instagram.com/yourhandle" class="w-full p-2.5 bg-white border border-stone rounded-sm" />
+                    </div>
+                    <div>
+                      <label class="block font-semibold mb-1">TikTok Link</label>
+                      <input id="set-tt" type="url" value="${escapeHtml(state.settings.tiktokUrl || 'https://tiktok.com/')}" placeholder="https://tiktok.com/@yourhandle" class="w-full p-2.5 bg-white border border-stone rounded-sm" />
                     </div>
                   </div>
                   <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2 border-t border-sand">
@@ -2426,7 +2515,7 @@
                   <div class="p-3 bg-white border border-sand rounded-sm"><strong>SUPABASE_ANON_KEY:</strong> ${window.MARTHA_CONFIG.SUPABASE_ANON_KEY ? 'Configured' : 'Empty (Local Mode)'}</div>
                   <div class="p-3 bg-amber-50 border border-amber-200 rounded-sm sm:col-span-3"><strong>Pesapal Gateway:</strong> Not connected (requires server-side Cloudflare Worker / Supabase Edge Function for Pesapal consumer keys).</div>
                 </div>
-                <p class="text-slate">1. Run <code>supabase/schema.sql</code> in your Supabase SQL Editor (creates <code>profiles</code>, <code>products</code>, <code>orders</code>, <code>enquiries</code>, and <code>admin_users</code>). 2. Paste your <code>SUPABASE_URL</code> and <code>SUPABASE_ANON_KEY</code> into <code>window.MARTHA_CONFIG</code> in <code>index.html</code>. 3. Push to GitHub and deploy on Cloudflare Pages.</p>
+
               </div>
             `}
           </div>
@@ -2551,6 +2640,13 @@
         document.getElementById('announcement-text').textContent = annTxt;
         document.getElementById('announcement-bar').classList.toggle('hidden', !annTxt);
         document.getElementById('footer-company-line').textContent = `© ${new Date().getFullYear()} GLASSES BY MARTHA · ${state.settings.companyAddress}`;
+        const waDigits = String(state.settings.companyPhone || '+256700123456').replace(/\D/g, '');
+        const waEl = document.getElementById('footer-whatsapp-link');
+        const igEl = document.getElementById('footer-instagram-link');
+        const ttEl = document.getElementById('footer-tiktok-link');
+        if (waEl) waEl.href = `https://wa.me/${waDigits}`;
+        if (igEl) igEl.href = state.settings.instagramUrl || 'https://instagram.com/';
+        if (ttEl) ttEl.href = state.settings.tiktokUrl || 'https://tiktok.com/';
         updateHeaderBadges();
 
         const root = document.getElementById('app-root');
@@ -2808,9 +2904,26 @@
         },
         clearPromo() { state.appliedPromo = null; persist(); renderCartDrawer(); if (state.route === 'checkout') renderApp(); },
         setCheckoutField(k, v) { state.checkout[k] = v; renderApp(); },
+        openImagePreview(src, title) {
+          openModal(`
+            <div class="p-4 sm:p-6 space-y-3">
+              <div class="flex items-center justify-between">
+                <h3 class="font-editorial text-2xl">${escapeHtml(title || 'Product Photo')}</h3>
+                <button onclick="window.AV.closeModal()" class="min-w-[40px] min-h-[40px] p-2 hover:bg-ivory rounded-full flex items-center justify-center"><i data-lucide="x" class="w-5 h-5"></i></button>
+              </div>
+              <div class="bg-ivory border border-sand rounded-sm overflow-hidden flex items-center justify-center max-h-[75vh]">
+                <img src="${src}" alt="${escapeHtml(title || 'Product Photo')}" class="max-h-[72vh] w-auto object-contain" />
+              </div>
+            </div>
+          `, 'max-w-3xl');
+        },
         submitCheckout(grandTotal) {
           const name = document.getElementById('chk-name').value.trim();
           const phone = document.getElementById('chk-phone').value.trim();
+          const note = (document.getElementById('chk-note')?.value || '').trim();
+          state.checkout.address.name = name;
+          state.checkout.address.phone = phone;
+          state.checkout.note = note;
           if (!name || !phone) {
             showToast('Please enter both your name and phone number.', 'error');
             return;
@@ -2820,6 +2933,7 @@
             <div class="p-6 space-y-4 text-xs">
               <h2 class="font-editorial text-2xl">Confirm Order — Uganda</h2>
               <p class="text-slate">Confirm your order of <strong>${fmtMoney(grandTotal)}</strong> for <strong>${escapeHtml(name)}</strong> (${escapeHtml(phone)}) via <strong>${pmLabel}</strong>.</p>
+              ${note ? `<p class="bg-ivory p-2.5 border border-sand rounded-sm text-obsidian"><strong>Note:</strong> ${escapeHtml(note)}</p>` : ''}
               <div class="flex gap-3 pt-2">
                 <button onclick="window.AV.closeModal()" class="flex-1 py-2.5 border border-stone rounded-sm uppercase tracking-wider">Cancel</button>
                 <button onclick="window.AV.confirmVerifiedPayment('${escapeHtml(name)}','${escapeHtml(phone)}',${grandTotal})" class="flex-1 py-2.5 bg-obsidian text-white rounded-sm uppercase tracking-wider">Place Order</button>
@@ -2831,6 +2945,7 @@
           const totals = getCartTotals();
           const ordId = 'GBM-ORD-' + Date.now();
           const isCod = state.checkout.paymentMethod === 'cod';
+          const orderNote = (state.checkout.note || '').trim();
           const orderObj = {
             id: ordId,
             userId: state.currentUserId || 'guest',
@@ -2841,6 +2956,7 @@
             paymentStatus: isCod ? 'Cash on Delivery (Pending Rider)' : 'Pending',
             paymentMethod: isCod ? 'Cash on Delivery' : 'Mobile Money',
             shippingMethod: state.checkout.shippingMethod,
+            note: orderNote,
             shippingCost: Math.max(0, grandTotal - totals.afterDiscount),
             discountCode: state.appliedPromo,
             discountAmount: totals.discountAmt,
@@ -2850,6 +2966,7 @@
             items: state.cart.map(i => ({ ...i }))
           };
           if (sbClient) {
+            const dbShipping = orderNote ? `${orderObj.shippingMethod} | Note: ${orderNote}` : orderObj.shippingMethod;
             const { error } = await sbClient.from('orders').insert([{
               id: ordId,
               customer_name: name,
@@ -2857,7 +2974,7 @@
               payment_method: orderObj.paymentMethod,
               payment_status: orderObj.paymentStatus,
               status: 'Pending',
-              shipping_method: orderObj.shippingMethod,
+              shipping_method: dbShipping,
               total: grandTotal,
               items: orderObj.items
             }]);
@@ -3307,7 +3424,7 @@
           const eq = state.enquiries.find(x => x.id === eid);
           if (eq) { eq.status = st; persist(); showToast(`Issue marked ${st}.`, 'success'); }
         },
-        adminReplyEnquiry(e, eid) {
+        async adminReplyEnquiry(e, eid) {
           e.preventDefault();
           const inp = document.getElementById('reply-input-' + eid);
           const text = inp.value.trim();
@@ -3316,8 +3433,53 @@
           eq.messages = eq.messages || [{ sender: 'customer', text: eq.message, time: eq.date }];
           eq.messages.push({ sender: 'admin', text, time: new Date().toISOString().slice(0, 16).replace('T', ' ') });
           eq.status = 'In Progress';
+          if (sbClient) {
+            await sbClient.from('enquiries').update({ messages: eq.messages, status: eq.status }).eq('id', eid);
+          }
           persist();
           showToast('Reply sent to customer thread.', 'success');
+          renderApp();
+        },
+        async customerReplyEnquiry(e, eid) {
+          e.preventDefault();
+          const inp = document.getElementById('cust-reply-' + eid);
+          const text = inp.value.trim();
+          const eq = state.enquiries.find(x => x.id === eid);
+          if (!eq || !text) return;
+          eq.messages = eq.messages || [{ sender: 'customer', text: eq.message, time: eq.date }];
+          eq.messages.push({ sender: 'customer', text, time: new Date().toISOString().slice(0, 16).replace('T', ' ') });
+          eq.status = 'Open';
+          if (sbClient) {
+            await sbClient.from('enquiries').update({ messages: eq.messages, status: eq.status }).eq('id', eid);
+          }
+          persist();
+          showToast('Message sent to Martha & team.', 'success');
+          renderApp();
+        },
+        async customerNewMessage(e) {
+          e.preventDefault();
+          const user = getCurrentUser();
+          if (!user) return;
+          const subject = document.getElementById('cust-msg-subject').value.trim();
+          const msg = document.getElementById('cust-msg-body').value.trim();
+          const now = new Date().toISOString().slice(0, 16).replace('T', ' ');
+          const newEnq = {
+            id: 'ENQ-' + Date.now(),
+            name: user.name || 'Customer',
+            phone: user.phone || '',
+            email: user.email || '',
+            subject,
+            message: msg,
+            status: 'Open',
+            date: now.slice(0, 10),
+            messages: [{ sender: 'customer', text: msg, time: now }]
+          };
+          if (sbClient) {
+            await sbClient.from('enquiries').insert([newEnq]);
+          }
+          state.enquiries.unshift(newEnq);
+          persist();
+          showToast('Message sent! You will see replies here.', 'success');
           renderApp();
         },
         setAdminTab(t) { state.adminTab = t; renderApp(); },
@@ -3453,9 +3615,14 @@
           e.preventDefault();
           state.settings.announcementText = document.getElementById('set-ann').value.trim();
           state.settings.heroHeadline = document.getElementById('set-hero').value.trim();
+          state.settings.heroSubtext = document.getElementById('set-hero-sub').value.trim();
+          state.settings.promoEyebrow = document.getElementById('set-promo-eye').value.trim();
           state.settings.promoTitle = document.getElementById('set-promo').value.trim();
+          state.settings.promoBody = document.getElementById('set-promo-body').value.trim();
           state.settings.companyEmail = document.getElementById('set-email').value.trim();
           state.settings.companyPhone = document.getElementById('set-phone').value.trim();
+          state.settings.instagramUrl = document.getElementById('set-ig').value.trim();
+          state.settings.tiktokUrl = document.getElementById('set-tt').value.trim();
           state.settings.standardDeliveryFee = Math.max(0, Number(document.getElementById('set-ship-std').value || 0));
           state.settings.expressDeliveryFee = Math.max(0, Number(document.getElementById('set-ship-exp').value || 0));
           state.settings.pickupDeliveryFee = Math.max(0, Number(document.getElementById('set-ship-pick').value || 0));
