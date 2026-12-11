@@ -928,6 +928,12 @@
       // =========================================================================
       // 4. CART & WISHLIST LOGIC
       // =========================================================================
+      function getProductImageForColor(p, colorName) {
+        if (!p) return IMAGES.p1;
+        const match = (p.colors || []).find(c => c.name === colorName && c.image);
+        return match ? match.image : p.image;
+      }
+
       function addToCart(productId, options = {}) {
         const product = state.products.find(p => p.id === productId);
         if (!product) return;
@@ -946,7 +952,7 @@
             productId: product.id,
             name: product.name,
             sku: product.sku,
-            image: product.image,
+            image: getProductImageForColor(product, color),
             color,
             size,
             unitPrice,
@@ -1103,7 +1109,7 @@
           <article class="product-card group bg-white border border-sand/80 rounded-sm overflow-hidden flex flex-col justify-between transition-all hover:border-stone hover:shadow-md">
             <div>
               <div class="relative aspect-[4/3] bg-ivory overflow-hidden cursor-pointer" onclick="window.AV.openProduct('${p.id}')">
-                <img src="${p.image}" alt="${escapeHtml(p.name)} — ${escapeHtml(p.frameMaterial)}" class="product-card-img w-full h-full object-cover" loading="lazy" />
+                <img src="${getProductImageForColor(p, activeColor)}" alt="${escapeHtml(p.name)} — ${escapeHtml(p.frameMaterial)}" class="product-card-img w-full h-full object-cover" loading="lazy" />
                 <div class="absolute top-2.5 left-2.5 flex flex-wrap gap-1.5">
                   
                   
@@ -1275,33 +1281,47 @@
             </div>
           </section>
 
-          <!-- Customer Testimonials (Clearly Identified as Demo Content) -->
+          <!-- Customer Reviews -->
           <section class="bg-ivory py-16 border-y border-sand">
             <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
               <div class="flex flex-col sm:flex-row sm:items-end justify-between mb-8 gap-3">
                 <div>
-                  <span class="inline-block px-2.5 py-0.5 bg-sand text-slate text-[10px] uppercase tracking-widest rounded-sm mb-2">Client Stories</span>
-                  <h2 class="font-editorial text-3xl sm:text-4xl font-medium">Voices from the Atelier</h2>
+                  <span class="inline-block px-2.5 py-0.5 bg-sand text-slate text-[10px] uppercase tracking-widest rounded-sm mb-2">Customer Reviews</span>
+                  <h2 class="font-editorial text-3xl sm:text-4xl font-medium">What Our Clients Say</h2>
                 </div>
+                <button onclick="window.AV.openHomeReviewModal()" class="px-5 py-2.5 bg-obsidian text-white text-xs uppercase tracking-widest rounded-sm hover:bg-slate transition-colors">Post a Review</button>
               </div>
-              <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
-                ${[
-                  { quote: '“The Tortoiseshell Cat-Eye arrived with my single-vision prescription in four days. The acetate depth rivals frames three times the price.”', author: 'Camille Laurent', detail: 'Verified Client · Kampala' },
-                  { quote: '“Uploading my pupillary distance and selecting high-index anti-reflective lenses took under two minutes. Crystal clear optics.”', author: 'Marcus Vance', detail: 'Verified Client · Entebbe' },
-                  { quote: '“The Silver Minimalist titanium frame is so light I forget I am wearing glasses during ten-hour studio days.”', author: 'Kenji Takahashi', detail: 'Verified Client · Jinja' }
-                ].map(t => `
-                  <div class="bg-white p-7 border border-sand rounded-sm flex flex-col justify-between">
-                    <div class="space-y-3">
-                      <div class="flex text-champagne text-xs">★★★★★</div>
-                      <p class="font-editorial text-xl leading-relaxed text-obsidian">${t.quote}</p>
-                    </div>
-                    <div class="pt-5 mt-5 border-t border-sand/70">
-                      <p class="text-xs font-semibold text-obsidian">${t.author}</p>
-                      <p class="text-[11px] text-muted">${t.detail}</p>
-                    </div>
-                  </div>
-                `).join('')}
-              </div>
+              ${(() => {
+                const liveReviews = state.products.flatMap(pr => (pr.reviews || []).map(r => ({
+                  ...r,
+                  productName: pr.name,
+                  productId: pr.id
+                })));
+                const cards = liveReviews.length ? liveReviews.slice(0, 6) : [
+                  { body: 'The Tortoiseshell Cat-Eye arrived with my single-vision prescription in four days. The acetate depth rivals frames three times the price.', author: 'Camille Laurent', productName: 'Kampala Client', rating: 5, title: 'Crisp Craftsmanship' },
+                  { body: 'Uploading my pupillary distance and selecting high-index anti-reflective lenses took under two minutes. Crystal clear optics.', author: 'Marcus Vance', productName: 'Entebbe Client', rating: 5, title: 'Effortless Prescription' },
+                  { body: 'The Silver Minimalist titanium frame is so light I forget I am wearing glasses during ten-hour studio days.', author: 'Kenji Takahashi', productName: 'Jinja Client', rating: 5, title: 'Featherweight Fit' }
+                ];
+                return `
+                  <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    ${cards.map(t => `
+                      <div class="bg-white p-7 border border-sand rounded-sm flex flex-col justify-between">
+                        <div class="space-y-3">
+                          <div class="flex items-center justify-between text-xs">
+                            <span class="text-champagne">${'★'.repeat(t.rating || 5)}${'☆'.repeat(5 - (t.rating || 5))}</span>
+                            ${t.productId ? `<button onclick="window.AV.openProduct('${t.productId}')" class="text-[11px] underline text-slate hover:text-obsidian">${escapeHtml(t.productName)}</button>` : `<span class="text-[11px] text-muted">${escapeHtml(t.productName || '')}</span>`}
+                          </div>
+                          ${t.title ? `<p class="text-xs font-semibold uppercase tracking-wider text-obsidian">${escapeHtml(t.title)}</p>` : ''}
+                          <p class="font-editorial text-xl leading-relaxed text-obsidian">“${escapeHtml(t.body)}”</p>
+                        </div>
+                        <div class="pt-5 mt-5 border-t border-sand/70">
+                          <p class="text-xs font-semibold text-obsidian">${escapeHtml(t.author)}</p>
+                          <p class="text-[11px] text-muted">${t.date ? escapeHtml(t.date) : 'Verified Client'}</p>
+                        </div>
+                      </div>
+                    `).join('')}
+                  </div>`;
+              })()}
             </div>
           </section>
 
@@ -1525,7 +1545,7 @@
                         <div class="p-3 bg-white border border-sand"><span class="block text-muted">Temple</span><strong class="text-sm">${p.dimensions.temple} mm</strong></div>
                       </div>
                     </div>
-                  ` : `<img src="${p.image}" alt="${escapeHtml(p.name)}" class="w-full h-full object-cover transition-transform duration-500 ${angleClass}" />`}
+                  ` : `<img src="${getProductImageForColor(p, activeColor)}" alt="${escapeHtml(p.name)}" class="w-full h-full object-cover transition-transform duration-500 ${angleClass}" />`}
                   
                 </div>
 
@@ -2437,6 +2457,11 @@
                     <input id="adm-p-mat" required placeholder="Material (e.g. Acetate)" class="p-2 bg-white border border-stone rounded-sm" />
                     <input id="adm-p-shape" required placeholder="Shape (e.g. Round)" class="p-2 bg-white border border-stone rounded-sm" />
                     <input id="adm-p-stock" type="number" required value="15" placeholder="Stock" class="p-2 bg-white border border-stone rounded-sm" />
+                    <input id="adm-p-color-name" placeholder="Color Name (e.g. Obsidian)" value="Obsidian" class="p-2 bg-white border border-stone rounded-sm" />
+                    <div class="flex items-center gap-2 p-2 bg-white border border-stone rounded-sm">
+                      <label for="adm-p-color-hex" class="text-[11px] text-slate">Color:</label>
+                      <input id="adm-p-color-hex" type="color" value="#141413" class="w-8 h-6 border-0 bg-transparent cursor-pointer" />
+                    </div>
                     <div class="col-span-full flex flex-col sm:flex-row sm:items-center gap-3 p-3 bg-white border border-stone rounded-sm">
                       <div class="w-16 h-12 bg-ivory border border-sand rounded-sm overflow-hidden flex items-center justify-center shrink-0">
                         <img id="adm-p-img-preview" src="" alt="Preview" class="w-full h-full object-cover hidden" />
@@ -2469,7 +2494,11 @@
                           <td class="p-3"><input type="number" step="1000" value="${p.price}" onchange="window.AV.adminUpdateProduct('${p.id}','price',Number(this.value))" class="w-24 p-1 border border-stone rounded-sm" /></td>
                           <td class="p-3"><input type="number" value="${p.stock}" onchange="window.AV.adminUpdateProduct('${p.id}','stock',Number(this.value))" class="w-16 p-1 border border-stone rounded-sm" /></td>
                           <td class="p-3"><input type="checkbox" ${p.isSampleInventory ? 'checked' : ''} onchange="window.AV.adminUpdateProduct('${p.id}','isSampleInventory',this.checked)" class="accent-obsidian" /></td>
-                          <td class="p-3 flex gap-2">
+                          <td class="p-3 flex flex-wrap items-center gap-2.5">
+                            <button onclick="window.AV.openAdminColorsModal('${p.id}')" class="px-2.5 py-1 bg-ivory border border-stone rounded-sm hover:border-obsidian inline-flex items-center gap-1.5">
+                              <span class="flex -space-x-1">${(p.colors || []).slice(0, 3).map(c => `<span class="w-2.5 h-2.5 rounded-full border border-white" style="background-color:${c.hex}"></span>`).join('')}</span>
+                              <span>Colors (${(p.colors || []).length})</span>
+                            </button>
                             <button onclick="window.AV.openProduct('${p.id}')" class="underline text-slate hover:text-obsidian">View</button>
                             <button onclick="window.AV.adminDeleteProduct('${p.id}')" class="underline text-red-700">Delete</button>
                           </td>
@@ -3608,8 +3637,12 @@
             gender: 'Unisex', brand: 'Glasses by Martha',
             frameMaterial: document.getElementById('adm-p-mat').value.trim(),
             frameShape: document.getElementById('adm-p-shape').value.trim(),
-            colorName: 'Obsidian',
-            colors: [{ name: 'Obsidian', hex: '#141413' }],
+            colorName: (document.getElementById('adm-p-color-name')?.value.trim() || 'Obsidian'),
+            colors: [{
+              name: (document.getElementById('adm-p-color-name')?.value.trim() || 'Obsidian'),
+              hex: (document.getElementById('adm-p-color-hex')?.value || '#141413'),
+              image: window._admNewProductImg || IMAGES.p1
+            }],
             sizes: ['Medium'],
             dimensions: { lensWidth: 51, bridge: 19, temple: 145 },
             stock: Number(document.getElementById('adm-p-stock').value),
@@ -3644,6 +3677,150 @@
           }
           persist();
           showToast(`Updated ${p.name} in Supabase.`, 'success');
+        },
+        openAdminColorsModal(productId) {
+          const p = state.products.find(x => x.id === productId);
+          if (!p) return;
+          window._admVariantImg = null;
+          openModal(`
+            <div class="p-6 space-y-5 text-xs">
+              <div class="flex items-center justify-between border-b border-sand pb-3">
+                <div>
+                  <h2 class="font-editorial text-2xl">${escapeHtml(p.name)} — Colors &amp; Photos</h2>
+                  <p class="text-muted">Add different colors and upload a photo of the glasses for each color.</p>
+                </div>
+                <button onclick="window.AV.closeModal()" class="p-2 hover:bg-ivory rounded-full"><i data-lucide="x" class="w-4 h-4"></i></button>
+              </div>
+              <div class="space-y-2 max-h-56 overflow-y-auto">
+                ${(p.colors || []).map((c, idx) => `
+                  <div class="flex items-center justify-between gap-3 p-2.5 bg-ivory border border-sand rounded-sm">
+                    <div class="flex items-center gap-3">
+                      <img src="${c.image || p.image}" alt="${escapeHtml(c.name)}" class="w-14 h-10 object-cover rounded-sm border border-sand bg-white" />
+                      <span class="w-4 h-4 rounded-full border border-stone shrink-0" style="background-color:${c.hex}"></span>
+                      <span class="font-medium text-obsidian">${escapeHtml(c.name)}</span>
+                    </div>
+                    ${(p.colors || []).length > 1 ? `<button onclick="window.AV.adminRemoveColorVariant('${p.id}', ${idx})" class="text-red-700 underline">Remove</button>` : '<span class="text-[10px] text-muted">Primary</span>'}
+                  </div>
+                `).join('')}
+              </div>
+              <form onsubmit="window.AV.adminAddColorVariant(event, '${p.id}')" class="bg-ivory p-4 border border-sand rounded-sm space-y-3">
+                <h3 class="font-semibold uppercase tracking-wider text-[11px]">Add Another Color + Photo</h3>
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                  <input id="var-color-name" required placeholder="Color Name (e.g. Tortoiseshell)" class="sm:col-span-2 p-2.5 bg-white border border-stone rounded-sm" />
+                  <div class="flex items-center gap-2 p-2 bg-white border border-stone rounded-sm">
+                    <label for="var-color-hex" class="text-[11px] text-slate">Color:</label>
+                    <input id="var-color-hex" type="color" value="#6B4226" class="w-8 h-6 border-0 bg-transparent cursor-pointer" />
+                  </div>
+                </div>
+                <div class="flex items-center gap-3 p-2.5 bg-white border border-stone rounded-sm">
+                  <img id="var-img-preview" src="" alt="Preview" class="w-14 h-10 object-cover rounded-sm hidden bg-ivory" />
+                  <input id="var-img-file" type="file" accept="image/*" required onchange="window.AV.handleAdminVariantImage(event)" class="block w-full text-[11px] text-slate file:mr-3 file:py-1.5 file:px-3 file:rounded-sm file:border-0 file:bg-obsidian file:text-white file:text-[11px] file:uppercase file:tracking-wider cursor-pointer" />
+                </div>
+                <button type="submit" class="w-full py-2.5 bg-obsidian text-white uppercase tracking-wider rounded-sm font-medium">Save Color Variant</button>
+              </form>
+            </div>
+          `, 'max-w-xl');
+        },
+        handleAdminVariantImage(e) {
+          const file = e.target.files?.[0];
+          if (!file) return;
+          const reader = new FileReader();
+          reader.onload = (ev) => {
+            const img = new Image();
+            img.onload = () => {
+              const maxW = 900;
+              const scale = Math.min(1, maxW / img.width);
+              const canvas = document.createElement('canvas');
+              canvas.width = Math.round(img.width * scale);
+              canvas.height = Math.round(img.height * scale);
+              const ctx = canvas.getContext('2d');
+              ctx.fillStyle = '#F7F5F2';
+              ctx.fillRect(0, 0, canvas.width, canvas.height);
+              ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+              const dataUrl = canvas.toDataURL('image/jpeg', 0.84);
+              window._admVariantImg = dataUrl;
+              const prev = document.getElementById('var-img-preview');
+              if (prev) { prev.src = dataUrl; prev.classList.remove('hidden'); }
+            };
+            img.src = ev.target.result;
+          };
+          reader.readAsDataURL(file);
+        },
+        async adminAddColorVariant(e, productId) {
+          e.preventDefault();
+          const p = state.products.find(x => x.id === productId);
+          if (!p) return;
+          const name = document.getElementById('var-color-name').value.trim();
+          const hex = document.getElementById('var-color-hex').value;
+          const image = window._admVariantImg || p.image;
+          p.colors = p.colors || [];
+          p.colors.push({ name, hex, image });
+          window._admVariantImg = null;
+          if (sbClient) {
+            const { error } = await sbClient.from('products').update({ specs: { ...p } }).eq('id', p.id);
+            if (error) { showToast('Supabase save failed: ' + error.message, 'error'); return; }
+          }
+          persist();
+          showToast(`Added ${name} photo variant to ${p.name}!`, 'success');
+          this.openAdminColorsModal(productId);
+          renderApp();
+        },
+        async adminRemoveColorVariant(productId, idx) {
+          const p = state.products.find(x => x.id === productId);
+          if (!p || (p.colors || []).length <= 1) return;
+          p.colors.splice(idx, 1);
+          if (sbClient) {
+            const { error } = await sbClient.from('products').update({ specs: { ...p } }).eq('id', p.id);
+            if (error) { showToast('Supabase save failed: ' + error.message, 'error'); return; }
+          }
+          persist();
+          showToast('Color variant removed.');
+          this.openAdminColorsModal(productId);
+          renderApp();
+        },
+        openHomeReviewModal() {
+          const user = getCurrentUser();
+          openModal(`
+            <form onsubmit="window.AV.submitHomeReview(event)" class="p-6 space-y-4 text-xs">
+              <div class="flex items-center justify-between">
+                <h2 class="font-editorial text-2xl">Post Your Review</h2>
+                <button type="button" onclick="window.AV.closeModal()" class="p-1.5 hover:bg-ivory rounded-full"><i data-lucide="x" class="w-4 h-4"></i></button>
+              </div>
+              <label class="block font-semibold">Which glasses are you reviewing?</label>
+              <select id="home-rev-prod" class="w-full p-2.5 bg-white border border-stone rounded-sm">
+                ${state.products.map(pr => `<option value="${pr.id}">${escapeHtml(pr.name)} (${escapeHtml(pr.category)})</option>`).join('')}
+              </select>
+              <input id="home-rev-name" required value="${escapeHtml(user?.name || '')}" placeholder="Your Name *" class="w-full p-2.5 bg-white border border-stone rounded-sm" />
+              <select id="home-rev-rating" class="w-full p-2.5 bg-white border border-stone rounded-sm">
+                <option value="5">★★★★★ (5/5)</option>
+                <option value="4">★★★★☆ (4/5)</option>
+                <option value="3">★★★☆☆ (3/5)</option>
+                <option value="2">★★☆☆☆ (2/5)</option>
+                <option value="1">★☆☆☆☆ (1/5)</option>
+              </select>
+              <input id="home-rev-title" required placeholder="Headline (e.g. Love the fit!)" class="w-full p-2.5 bg-white border border-stone rounded-sm" />
+              <textarea id="home-rev-body" rows="3" required placeholder="Share your experience with the frames, comfort, or lenses..." class="w-full p-2.5 bg-white border border-stone rounded-sm"></textarea>
+              <button type="submit" class="w-full py-3 bg-obsidian text-white uppercase tracking-wider rounded-sm font-medium">Publish Review</button>
+            </form>
+          `, 'max-w-md');
+        },
+        submitHomeReview(e) {
+          e.preventDefault();
+          const pid = document.getElementById('home-rev-prod').value;
+          const p = state.products.find(x => x.id === pid);
+          if (!p) return;
+          p.reviews = p.reviews || [];
+          p.reviews.unshift({
+            author: document.getElementById('home-rev-name').value.trim(),
+            rating: Number(document.getElementById('home-rev-rating').value),
+            title: document.getElementById('home-rev-title').value.trim(),
+            body: document.getElementById('home-rev-body').value.trim(),
+            date: new Date().toISOString().slice(0, 10)
+          });
+          persist();
+          closeModal();
+          showToast('Thank you! Your review has been published.', 'success');
+          renderApp();
         },
         async adminDeleteProduct(id) {
           if (sbClient) {
